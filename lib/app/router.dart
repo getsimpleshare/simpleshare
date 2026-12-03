@@ -12,6 +12,7 @@ import 'package:simpleshare/features/history/presentation/transfer_history_scree
 import 'package:simpleshare/features/home/home_screen.dart';
 import 'package:simpleshare/features/receiving/receive_screen.dart';
 import 'package:simpleshare/features/sending/send_screen.dart';
+import 'package:simpleshare/features/settings/settings_screen.dart';
 import 'package:simpleshare/features/transfers/presentation/incoming_text_listener.dart';
 import 'package:simpleshare/features/transfers/presentation/incoming_transfer_listener.dart';
 import 'package:simpleshare/l10n/app_localizations.dart';
@@ -63,6 +64,17 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
   }
 
+  void _openSettings(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: const Text('Settings')),
+          body: const SettingsScreen(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -86,6 +98,8 @@ class _AppShellState extends ConsumerState<AppShell> {
             _selectDestination(AppDestination.devices),
         const SingleActivator(LogicalKeyboardKey.digit5, control: true): () =>
             _selectDestination(AppDestination.history),
+        const SingleActivator(LogicalKeyboardKey.comma, control: true): () =>
+            _openSettings(context),
         const SingleActivator(LogicalKeyboardKey.f5): () => unawaited(
           ref.read(localSessionProvider.notifier).refreshNetworkAndAnnounce(),
         ),
@@ -129,6 +143,22 @@ class _AppShellState extends ConsumerState<AppShell> {
                                     label: Text(dest.localizedLabel(l10n)),
                                   ),
                               ],
+                              trailing: Expanded(
+                                child: Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: IconButton(
+                                      tooltip: 'Settings (Ctrl+,)',
+                                      onPressed: () => _openSettings(context),
+                                      icon: const Icon(
+                                        Icons.settings_outlined,
+                                        size: 21,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                             const VerticalDivider(
                               width: 1,

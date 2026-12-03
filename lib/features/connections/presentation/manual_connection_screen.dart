@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simpleshare/app/providers/core_providers.dart';
 import 'package:simpleshare/app/theme/app_colors.dart';
+import 'package:simpleshare/app/theme/app_spacing.dart';
 import 'package:simpleshare/core/constants/network_constants.dart';
 import 'package:simpleshare/core/security/local_network_policy.dart';
 import 'package:simpleshare/features/connections/presentation/connection_provider.dart';
 import 'package:simpleshare/features/pairing/domain/pairing_models.dart';
+import 'package:simpleshare/shared/widgets/app_surface.dart';
 
 class ManualConnectionScreen extends ConsumerStatefulWidget {
   const ManualConnectionScreen({super.key});
@@ -86,119 +88,110 @@ class _ManualConnectionScreenState
 
     return Scaffold(
       appBar: AppBar(title: const Text('Manual Connection')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(22),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            'Connect by Local IP & Port',
-                            style: textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Useful when your router or mobile hotspot blocks UDP multicast discovery.',
-                            style: textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: 18),
-                          TextFormField(
-                            controller: _ipController,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Device IPv4 Address',
-                              hintText: 'e.g. 192.168.1.24',
-                            ),
-                            validator: _validateIp,
-                            enabled: !isBusy,
-                          ),
-                          const SizedBox(height: 14),
-                          TextFormField(
-                            controller: _portController,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'HTTP Port',
-                              hintText: '45821',
-                            ),
-                            validator: _validatePort,
-                            enabled: !isBusy,
-                          ),
-                          const SizedBox(height: 12),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: TextButton.icon(
-                              onPressed: isBusy
-                                  ? null
-                                  : () => setState(() {
-                                      _showPairingCodeFields =
-                                          !_showPairingCodeFields;
-                                    }),
-                              icon: Icon(
-                                _showPairingCodeFields
-                                    ? Icons.expand_less_rounded
-                                    : Icons.expand_more_rounded,
-                                size: 18,
-                              ),
-                              label: const Text(
-                                'Optional Pairing Session Code',
-                              ),
-                            ),
-                          ),
-                          if (_showPairingCodeFields) ...[
-                            const SizedBox(height: 8),
-                            TextFormField(
-                              controller: _sessionIdController,
-                              decoration: const InputDecoration(
-                                labelText: 'Pairing Session ID (Optional)',
-                              ),
-                              enabled: !isBusy,
-                            ),
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: _tokenController,
-                              decoration: const InputDecoration(
-                                labelText: 'Pairing Token (Optional)',
-                              ),
-                              enabled: !isBusy,
-                            ),
-                          ],
-                          const SizedBox(height: 20),
-                          if (isBusy)
-                            OutlinedButton(
-                              onPressed: () => ref
-                                  .read(connectionManagerProvider)
-                                  .cancelActiveAttempt(),
-                              child: const Text('Cancel Request'),
-                            )
-                          else
-                            FilledButton.icon(
-                              onPressed: _submit,
-                              icon: const Icon(Icons.link_rounded, size: 18),
-                              label: const Text('Connect'),
-                            ),
-                        ],
+      body: AppPageScrollView(
+        maxWidth: 560,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppSurface(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Connect by Local IP & Port',
+                      style: textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Useful when your router or mobile hotspot blocks UDP multicast discovery.',
+                      style: textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _ipController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Device IPv4 Address',
+                        hintText: 'e.g. 192.168.1.24',
+                      ),
+                      validator: _validateIp,
+                      enabled: !isBusy,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextFormField(
+                      controller: _portController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'HTTP Port',
+                        hintText: '45821',
+                      ),
+                      validator: _validatePort,
+                      enabled: !isBusy,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: isBusy
+                            ? null
+                            : () => setState(() {
+                                _showPairingCodeFields =
+                                    !_showPairingCodeFields;
+                              }),
+                        icon: Icon(
+                          _showPairingCodeFields
+                              ? Icons.expand_less_rounded
+                              : Icons.expand_more_rounded,
+                          size: 18,
+                        ),
+                        label: const Text('Optional Pairing Session Code'),
                       ),
                     ),
-                  ),
+                    if (_showPairingCodeFields) ...[
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _sessionIdController,
+                        decoration: const InputDecoration(
+                          labelText: 'Pairing Session ID (Optional)',
+                        ),
+                        enabled: !isBusy,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _tokenController,
+                        decoration: const InputDecoration(
+                          labelText: 'Pairing Token (Optional)',
+                        ),
+                        enabled: !isBusy,
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    if (isBusy)
+                      OutlinedButton(
+                        onPressed: () => ref
+                            .read(connectionManagerProvider)
+                            .cancelActiveAttempt(),
+                        child: const Text('Cancel Request'),
+                      )
+                    else
+                      FilledButton.icon(
+                        onPressed: _submit,
+                        icon: const Icon(Icons.link_rounded, size: 18),
+                        label: const Text('Connect'),
+                      ),
+                  ],
                 ),
-                if (attempt != null &&
-                    attempt.method == ConnectionMethod.manual) ...[
-                  const SizedBox(height: 16),
-                  _AttemptStatusCard(attempt: attempt),
-                ],
-              ],
+              ),
             ),
-          ),
+            if (attempt != null &&
+                attempt.method == ConnectionMethod.manual) ...[
+              const SizedBox(height: AppSpacing.md),
+              _AttemptStatusCard(attempt: attempt),
+            ],
+          ],
         ),
       ),
     );
@@ -248,42 +241,37 @@ class _AttemptStatusCard extends StatelessWidget {
       ),
     };
 
-    return Card(
+    return AppSurface(
       color: bg,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            if (status == ConnectionStatus.connecting ||
-                status == ConnectionStatus.awaitingApproval)
-              SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2.2, color: fg),
-              )
-            else
-              Icon(
-                status == ConnectionStatus.connected
-                    ? Icons.check_circle_outline_rounded
-                    : Icons.error_outline_rounded,
-                color: fg,
-              ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: textTheme.titleSmall?.copyWith(color: fg)),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: textTheme.bodySmall?.copyWith(color: fg),
-                  ),
-                ],
-              ),
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          if (status == ConnectionStatus.connecting ||
+              status == ConnectionStatus.awaitingApproval)
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.2, color: fg),
+            )
+          else
+            Icon(
+              status == ConnectionStatus.connected
+                  ? Icons.check_circle_outline_rounded
+                  : Icons.error_outline_rounded,
+              color: fg,
             ),
-          ],
-        ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: textTheme.titleSmall?.copyWith(color: fg)),
+                const SizedBox(height: 2),
+                Text(subtitle, style: textTheme.bodySmall?.copyWith(color: fg)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

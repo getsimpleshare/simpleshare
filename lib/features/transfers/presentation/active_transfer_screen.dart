@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simpleshare/app/providers/core_providers.dart';
 import 'package:simpleshare/app/theme/app_colors.dart';
+import 'package:simpleshare/app/theme/app_spacing.dart';
 import 'package:simpleshare/core/transfer/transfer_progress.dart';
 import 'package:simpleshare/shared/extensions/device_platform_ui.dart';
 import 'package:simpleshare/shared/utils/formatters.dart';
+import 'package:simpleshare/shared/widgets/app_surface.dart';
 import 'package:simpleshare/shared/widgets/status_pill.dart';
 
 /// Displays real-time transfer progress (Screen D) and transitions cleanly
@@ -33,57 +35,48 @@ class ActiveTransferScreen extends ConsumerWidget {
         ),
       ),
       body: session == null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Transfer session not found.',
-                      style: textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Go Back'),
-                    ),
-                  ],
-                ),
+          ? AppPageScrollView(
+              maxWidth: 640,
+              child: AppEmptyState(
+                icon: Icons.swap_horiz_rounded,
+                title: 'Transfer session not found',
+                subtitle: 'This transfer is no longer active in memory.',
+                actions: [
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Go Back'),
+                  ),
+                ],
               ),
             )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 820),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (session.status.isTerminal)
-                        _CompletionSummarySection(session: session)
-                      else
-                        _LiveProgressSection(session: session),
-                      const SizedBox(height: 22),
-                      Text(
-                        'Files (${session.completedFiles}/${session.totalFiles})',
-                        style: textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      const Divider(),
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: session.files.length,
-                        separatorBuilder: (_, _) => const Divider(),
-                        itemBuilder: (context, index) {
-                          final file = session.files[index];
-                          return _TransferFileRow(file: file);
-                        },
-                      ),
-                    ],
+          : AppPageScrollView(
+              maxWidth: 820,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (session.status.isTerminal)
+                    _CompletionSummarySection(session: session)
+                  else
+                    _LiveProgressSection(session: session),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'Files (${session.completedFiles}/${session.totalFiles})',
+                    style: textTheme.titleSmall,
                   ),
-                ),
+                  const SizedBox(height: AppSpacing.xs),
+                  AppSurface(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: session.files.length,
+                      separatorBuilder: (_, _) => const Divider(),
+                      itemBuilder: (context, index) {
+                        final file = session.files[index];
+                        return _TransferFileRow(file: file);
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
     );
@@ -102,181 +95,169 @@ class _LiveProgressSection extends ConsumerWidget {
     final current = session.currentFile;
     final isOutgoing = session.direction == TransferDirection.outgoing;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: AppColors.softMint,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Icon(
-                    session.peerPlatform.icon,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${isOutgoing ? "To" : "From"} ${session.peerDeviceName}',
-                        style: textTheme.titleMedium,
-                      ),
-                      Text(
-                        '${session.peerPlatform.displayName} • ${session.peerIp}:${session.peerPort}',
-                        style: textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                StatusPill(
-                  label: session.status.label,
-                  tone: session.status == TransferSessionStatus.paused
-                      ? StatusTone.warning
-                      : StatusTone.active,
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '${session.percentage}%',
-                  style: textTheme.headlineSmall?.copyWith(
-                    color: AppColors.primary,
-                    fontSize: 28,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '${Formatters.formatBytes(session.bytesTransferred)} / ${Formatters.formatBytes(session.totalBytes)}',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                minHeight: 8,
-                value:
-                    session.status == TransferSessionStatus.preparing ||
-                        session.status == TransferSessionStatus.awaitingApproval
-                    ? null
-                    : session.progressFraction,
-                backgroundColor: AppColors.softMint,
-                color: AppColors.primary,
+    return AppSurface(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              AppIconBadge(
+                icon: session.peerPlatform.icon,
+                size: 40,
+                iconSize: 20,
               ),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 18,
-              runSpacing: 8,
-              children: [
-                _MetricChip(
-                  label: 'Current Speed',
-                  value: Formatters.formatSpeed(session.speedBytesPerSec),
-                ),
-                _MetricChip(
-                  label: 'Average Speed',
-                  value: Formatters.formatSpeed(
-                    session.averageSpeedBytesPerSec,
-                  ),
-                ),
-                _MetricChip(
-                  label: 'Peak Speed',
-                  value: Formatters.formatSpeed(session.peakSpeedBytesPerSec),
-                ),
-                _MetricChip(
-                  label: 'Remaining Data',
-                  value: Formatters.formatBytes(
-                    (session.totalBytes - session.bytesTransferred).clamp(
-                      0,
-                      session.totalBytes,
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${isOutgoing ? "To" : "From"} ${session.peerDeviceName}',
+                      style: textTheme.titleMedium,
                     ),
-                  ),
+                    Text(
+                      '${session.peerPlatform.displayName} • ${session.peerIp}:${session.peerPort}',
+                      style: textTheme.bodySmall,
+                    ),
+                  ],
                 ),
-                _MetricChip(
-                  label: 'ETA',
-                  value: Formatters.formatDuration(session.estimatedRemaining),
-                ),
-                _MetricChip(
-                  label: 'Completed',
-                  value: '${session.completedFiles}/${session.totalFiles}',
-                ),
-                if (session.failedFiles > 0)
-                  _MetricChip(
-                    label: 'Failed',
-                    value: '${session.failedFiles}',
-                    isError: true,
-                  ),
-              ],
-            ),
-            if (current != null) ...[
-              const SizedBox(height: 16),
-              const Divider(),
-              const SizedBox(height: 12),
+              ),
+              StatusPill(
+                label: session.status.label,
+                tone: session.status == TransferSessionStatus.paused
+                    ? StatusTone.warning
+                    : StatusTone.active,
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
               Text(
-                'Current file: ${current.name}',
+                '${session.percentage}%',
+                style: textTheme.headlineSmall?.copyWith(
+                  color: AppColors.primary,
+                  fontSize: 28,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${Formatters.formatBytes(session.bytesTransferred)} / ${Formatters.formatBytes(session.totalBytes)}',
                 style: textTheme.bodyMedium?.copyWith(
                   color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w500,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  minHeight: 5,
-                  value: current.progressFraction,
-                  backgroundColor: AppColors.border,
-                  color: AppColors.emerald,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
-            const SizedBox(height: 20),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                if (isOutgoing &&
-                    session.status == TransferSessionStatus.transferring)
-                  OutlinedButton.icon(
-                    onPressed: () => manager.pauseTransfer(session.transferId),
-                    icon: const Icon(Icons.pause_rounded, size: 18),
-                    label: const Text('Pause'),
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              minHeight: 8,
+              value:
+                  session.status == TransferSessionStatus.preparing ||
+                      session.status == TransferSessionStatus.awaitingApproval
+                  ? null
+                  : session.progressFraction,
+              backgroundColor: AppColors.softMint,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 18,
+            runSpacing: 8,
+            children: [
+              _MetricChip(
+                label: 'Current Speed',
+                value: Formatters.formatSpeed(session.speedBytesPerSec),
+              ),
+              _MetricChip(
+                label: 'Average Speed',
+                value: Formatters.formatSpeed(session.averageSpeedBytesPerSec),
+              ),
+              _MetricChip(
+                label: 'Peak Speed',
+                value: Formatters.formatSpeed(session.peakSpeedBytesPerSec),
+              ),
+              _MetricChip(
+                label: 'Remaining Data',
+                value: Formatters.formatBytes(
+                  (session.totalBytes - session.bytesTransferred).clamp(
+                    0,
+                    session.totalBytes,
                   ),
-                if (isOutgoing &&
-                    session.status == TransferSessionStatus.paused)
-                  FilledButton.icon(
-                    onPressed: () => manager.resumeTransfer(session.transferId),
-                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                    label: const Text('Resume'),
-                  ),
-                OutlinedButton.icon(
-                  onPressed: () => manager.cancelTransfer(session.transferId),
-                  icon: const Icon(Icons.close_rounded, size: 18),
-                  label: const Text('Cancel Transfer'),
                 ),
-              ],
+              ),
+              _MetricChip(
+                label: 'ETA',
+                value: Formatters.formatDuration(session.estimatedRemaining),
+              ),
+              _MetricChip(
+                label: 'Completed',
+                value: '${session.completedFiles}/${session.totalFiles}',
+              ),
+              if (session.failedFiles > 0)
+                _MetricChip(
+                  label: 'Failed',
+                  value: '${session.failedFiles}',
+                  isError: true,
+                ),
+            ],
+          ),
+          if (current != null) ...[
+            const SizedBox(height: 16),
+            const Divider(),
+            const SizedBox(height: 12),
+            Text(
+              'Current file: ${current.name}',
+              style: textTheme.bodyMedium?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                minHeight: 5,
+                value: current.progressFraction,
+                backgroundColor: AppColors.border,
+                color: AppColors.emerald,
+              ),
             ),
           ],
-        ),
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              if (isOutgoing &&
+                  session.status == TransferSessionStatus.transferring)
+                OutlinedButton.icon(
+                  onPressed: () => manager.pauseTransfer(session.transferId),
+                  icon: const Icon(Icons.pause_rounded, size: 18),
+                  label: const Text('Pause'),
+                ),
+              if (isOutgoing && session.status == TransferSessionStatus.paused)
+                FilledButton.icon(
+                  onPressed: () => manager.resumeTransfer(session.transferId),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                  label: const Text('Resume'),
+                ),
+              OutlinedButton.icon(
+                onPressed: () => manager.cancelTransfer(session.transferId),
+                icon: const Icon(Icons.close_rounded, size: 18),
+                label: const Text('Cancel Transfer'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -328,137 +309,129 @@ class _CompletionSummarySection extends ConsumerWidget {
       ),
     };
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: bg,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(icon, color: color, size: 28),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(heading, style: textTheme.titleLarge),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${isOutgoing ? "Recipient" : "Sender"}: ${session.peerDeviceName} (${session.peerPlatform.displayName})',
-                        style: textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (session.errorMessage != null && !isSuccess) ...[
-              const SizedBox(height: 14),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  session.errorMessage!,
-                  style: textTheme.bodySmall?.copyWith(color: color),
+    return AppSurface(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              AppIconBadge(
+                icon: icon,
+                size: 44,
+                iconSize: 24,
+                backgroundColor: bg,
+                iconColor: color,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(heading, style: textTheme.titleLarge),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${isOutgoing ? "Recipient" : "Sender"}: ${session.peerDeviceName} (${session.peerPlatform.displayName})',
+                      style: textTheme.bodyMedium,
+                    ),
+                  ],
                 ),
               ),
             ],
-            const SizedBox(height: 18),
-            const Divider(),
+          ),
+          if (session.errorMessage != null && !isSuccess) ...[
             const SizedBox(height: 14),
-            _SummaryRow(
-              label: 'Files Transferred',
-              value: '${session.completedFiles} of ${session.totalFiles}',
-            ),
-            const SizedBox(height: 8),
-            _SummaryRow(
-              label: 'Total Size',
-              value: Formatters.formatBytes(session.bytesTransferred),
-            ),
-            if (session.averageSpeedBytesPerSec > 0) ...[
-              const SizedBox(height: 8),
-              _SummaryRow(
-                label: 'Average Speed',
-                value: Formatters.formatSpeed(session.averageSpeedBytesPerSec),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(10),
               ),
-            ],
-            if (session.peakSpeedBytesPerSec > 0) ...[
-              const SizedBox(height: 8),
-              _SummaryRow(
-                label: 'Peak Speed',
-                value: Formatters.formatSpeed(session.peakSpeedBytesPerSec),
+              child: Text(
+                session.errorMessage!,
+                style: textTheme.bodySmall?.copyWith(color: color),
               ),
-            ],
-            if (session.completedAt != null) ...[
-              const SizedBox(height: 8),
-              _SummaryRow(
-                label: 'Completed At',
-                value: Formatters.formatTimestamp(session.completedAt!),
-              ),
-            ],
-            if (session.destinationLabel != null) ...[
-              const SizedBox(height: 8),
-              _SummaryRow(
-                label: 'Destination',
-                value: session.destinationLabel!,
-              ),
-            ],
-            const SizedBox(height: 20),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                if (!isOutgoing && (isSuccess || isPartial))
-                  FilledButton.icon(
-                    onPressed: () async {
-                      final opened = await ref
-                          .read(fileSystemAdapterProvider)
-                          .openDestinationLocation();
-                      if (!opened && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Saved to: ${session.destinationLabel ?? "destination folder"}',
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.folder_open_rounded, size: 18),
-                    label: const Text('Open Received Folder'),
-                  ),
-                if (isOutgoing &&
-                    (isPartial ||
-                        session.status == TransferSessionStatus.failed))
-                  FilledButton.icon(
-                    onPressed: () => ref
-                        .read(transferManagerProvider)
-                        .resumeTransfer(session.transferId),
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: const Text('Retry Failed Files'),
-                  ),
-                OutlinedButton(
-                  onPressed: () =>
-                      Navigator.of(context).popUntil((route) => route.isFirst),
-                  child: const Text('Return to Home'),
-                ),
-              ],
             ),
           ],
-        ),
+          const SizedBox(height: 18),
+          const Divider(),
+          const SizedBox(height: 14),
+          _SummaryRow(
+            label: 'Files Transferred',
+            value: '${session.completedFiles} of ${session.totalFiles}',
+          ),
+          const SizedBox(height: 8),
+          _SummaryRow(
+            label: 'Total Size',
+            value: Formatters.formatBytes(session.bytesTransferred),
+          ),
+          if (session.averageSpeedBytesPerSec > 0) ...[
+            const SizedBox(height: 8),
+            _SummaryRow(
+              label: 'Average Speed',
+              value: Formatters.formatSpeed(session.averageSpeedBytesPerSec),
+            ),
+          ],
+          if (session.peakSpeedBytesPerSec > 0) ...[
+            const SizedBox(height: 8),
+            _SummaryRow(
+              label: 'Peak Speed',
+              value: Formatters.formatSpeed(session.peakSpeedBytesPerSec),
+            ),
+          ],
+          if (session.completedAt != null) ...[
+            const SizedBox(height: 8),
+            _SummaryRow(
+              label: 'Completed At',
+              value: Formatters.formatTimestamp(session.completedAt!),
+            ),
+          ],
+          if (session.destinationLabel != null) ...[
+            const SizedBox(height: 8),
+            _SummaryRow(label: 'Destination', value: session.destinationLabel!),
+          ],
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              if (!isOutgoing && (isSuccess || isPartial))
+                FilledButton.icon(
+                  onPressed: () async {
+                    final opened = await ref
+                        .read(fileSystemAdapterProvider)
+                        .openDestinationLocation();
+                    if (!opened && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Saved to: ${session.destinationLabel ?? "destination folder"}',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.folder_open_rounded, size: 18),
+                  label: const Text('Open Received Folder'),
+                ),
+              if (isOutgoing &&
+                  (isPartial || session.status == TransferSessionStatus.failed))
+                FilledButton.icon(
+                  onPressed: () => ref
+                      .read(transferManagerProvider)
+                      .resumeTransfer(session.transferId),
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: const Text('Retry Failed Files'),
+                ),
+              OutlinedButton(
+                onPressed: () =>
+                    Navigator.of(context).popUntil((route) => route.isFirst),
+                child: const Text('Return to Home'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

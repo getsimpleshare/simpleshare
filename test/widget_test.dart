@@ -229,9 +229,25 @@ void main() {
         findsOneWidget,
       );
 
+      // Verify QR Pair and Web Share sub-views inside Devices Hub render cleanly on desktop
+      await tester.tap(find.text('QR Pair'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('QR Pairing'), findsOneWidget);
+
+      await tester.tap(find.text('Web Share'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Browser Sharing (SimpleShare Web)'), findsOneWidget);
+
       await tester.tap(find.text('History').first);
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text('Transfer History'), findsOneWidget);
+
+      // Verify desktop NavigationRail Settings shortcut opens SettingsScreen cleanly
+      final settingsRailFinder = find.byTooltip('Settings (Ctrl+,)');
+      expect(settingsRailFinder, findsOneWidget);
+      await tester.tap(settingsRailFinder);
+      await tester.pumpAndSettle(const Duration(milliseconds: 200));
+      expect(find.text('Settings & Diagnostics'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

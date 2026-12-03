@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simpleshare/app/providers/core_providers.dart';
 import 'package:simpleshare/app/theme/app_colors.dart';
+import 'package:simpleshare/app/theme/app_spacing.dart';
 import 'package:simpleshare/features/connections/domain/connection_record.dart';
 import 'package:simpleshare/features/connections/presentation/connection_provider.dart';
 import 'package:simpleshare/features/pairing/domain/pairing_models.dart';
 import 'package:simpleshare/shared/extensions/device_platform_ui.dart';
 import 'package:simpleshare/shared/models/discovered_device.dart';
 import 'package:simpleshare/shared/utils/formatters.dart';
+import 'package:simpleshare/shared/widgets/app_surface.dart';
 import 'package:simpleshare/shared/widgets/connection_status_badge.dart';
 
 class DeviceDetailsScreen extends ConsumerWidget {
@@ -48,237 +50,196 @@ class DeviceDetailsScreen extends ConsumerWidget {
         ],
       ),
       body: peer == null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.devices_other_rounded,
-                      size: 40,
-                      color: AppColors.textSecondary,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Device is no longer available',
-                      style: textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 16),
-                    OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Go Back'),
-                    ),
-                  ],
-                ),
+          ? AppPageScrollView(
+              maxWidth: 640,
+              child: AppEmptyState(
+                icon: Icons.devices_other_rounded,
+                title: 'Device is no longer available',
+                subtitle:
+                    'Return to Devices or refresh discovery to search again.',
+                actions: [
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Go Back'),
+                  ),
+                ],
               ),
             )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(22),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+          : AppPageScrollView(
+              maxWidth: 680,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppSurface(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            AppIconBadge(
+                              icon: peer.platform.icon,
+                              size: 44,
+                              iconSize: 22,
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    width: 52,
-                                    height: 52,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.softMint,
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: Icon(
-                                      peer.platform.icon,
-                                      color: AppColors.primary,
-                                      size: 26,
-                                    ),
+                                  Text(
+                                    peer.displayLabel,
+                                    style: textTheme.titleLarge,
                                   ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          peer.displayLabel,
-                                          style: textTheme.titleLarge,
-                                        ),
-                                        if (peer.alias != null)
-                                          Text(
-                                            'Original name: ${peer.deviceName}',
-                                            style: textTheme.bodySmall,
-                                          ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          peer.platform.displayName,
-                                          style: textTheme.bodyMedium,
-                                        ),
-                                      ],
+                                  if (peer.alias != null)
+                                    Text(
+                                      'Original name: ${peer.deviceName}',
+                                      style: textTheme.bodySmall,
                                     ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    peer.platform.displayName,
+                                    style: textTheme.bodyMedium,
                                   ),
-                                  ConnectionStatusBadge(status: peer.status),
                                 ],
                               ),
-                              const SizedBox(height: 20),
-                              const Divider(),
-                              const SizedBox(height: 16),
-                              _DetailRow(
-                                label: 'Connection Method',
-                                value: peer.connectionMethod.label,
-                              ),
-                              const SizedBox(height: 10),
-                              _DetailRow(
-                                label: 'Local Endpoint',
-                                value: peer.endpointLabel,
-                              ),
-                              const SizedBox(height: 10),
-                              _DetailRow(
-                                label: 'Device ID',
-                                value: peer.deviceId,
-                              ),
-                              if (peer.lastConnectedAt != null) ...[
-                                const SizedBox(height: 10),
-                                _DetailRow(
-                                  label: 'Last Connected',
-                                  value: Formatters.formatTimestamp(
-                                    peer.lastConnectedAt!,
-                                  ),
-                                ),
-                              ],
-                              if (peer.lastSeenAt != null) ...[
-                                const SizedBox(height: 10),
-                                _DetailRow(
-                                  label: 'Last Seen',
-                                  value: Formatters.formatTimestamp(
-                                    peer.lastSeenAt!,
-                                  ),
-                                ),
-                              ],
-                              if (peer.isPaired) ...[
-                                const SizedBox(height: 12),
-                                Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: OutlinedButton.icon(
-                                    onPressed: () => _showRenameAliasDialog(
-                                      context,
-                                      ref,
-                                      peer,
-                                    ),
-                                    icon: const Icon(
-                                      Icons.edit_outlined,
-                                      size: 16,
-                                    ),
-                                    label: const Text('Edit Local Alias'),
-                                  ),
-                                ),
-                              ],
-                              if (peer.lastError != null) ...[
-                                const SizedBox(height: 14),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.errorSoft,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    peer.lastError!,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: AppColors.error,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 18),
-                              Text('Capabilities', style: textTheme.titleSmall),
-                              const SizedBox(height: 10),
-                              if (peer.capabilities.isEmpty)
-                                Text(
-                                  'No capabilities advertised yet.',
-                                  style: textTheme.bodySmall,
-                                )
-                              else
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    for (final cap in peer.capabilities)
-                                      Chip(label: Text(cap)),
-                                  ],
-                                ),
-                            ],
-                          ),
+                            ),
+                            ConnectionStatusBadge(status: peer.status),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 18),
-                      if (peer.isPaired) ...[
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(18),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Trusted Device Controls',
-                                  style: textTheme.titleSmall,
-                                ),
-                                const SizedBox(height: 6),
-                                SwitchListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  title: const Text(
-                                    'Require confirmation on incoming files',
-                                  ),
-                                  subtitle: const Text(
-                                    'Recommended: always ask before saving incoming transfers.',
-                                  ),
-                                  value: peer.requireConfirmation,
-                                  onChanged: (val) => ref
-                                      .read(connectionManagerProvider)
-                                      .setTrustSettings(
-                                        peer.deviceId,
-                                        requireConfirmation: val,
-                                        fastAcceptEnabled: val
-                                            ? false
-                                            : peer.fastAcceptEnabled,
-                                      ),
-                                ),
-                                if (!peer.requireConfirmation)
-                                  SwitchListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    title: const Text(
-                                      'Enable Fast-Accept (Opt-In)',
-                                    ),
-                                    subtitle: const Text(
-                                      'Auto-accepts only when destination folder is valid and no filename conflicts exist.',
-                                    ),
-                                    value: peer.fastAcceptEnabled,
-                                    onChanged: (val) => ref
-                                        .read(connectionManagerProvider)
-                                        .setTrustSettings(
-                                          peer.deviceId,
-                                          fastAcceptEnabled: val,
-                                        ),
-                                  ),
-                              ],
+                        const SizedBox(height: 20),
+                        const Divider(),
+                        const SizedBox(height: 16),
+                        _DetailRow(
+                          label: 'Connection Method',
+                          value: peer.connectionMethod.label,
+                        ),
+                        const SizedBox(height: 10),
+                        _DetailRow(
+                          label: 'Local Endpoint',
+                          value: peer.endpointLabel,
+                        ),
+                        const SizedBox(height: 10),
+                        _DetailRow(label: 'Device ID', value: peer.deviceId),
+                        if (peer.lastConnectedAt != null) ...[
+                          const SizedBox(height: 10),
+                          _DetailRow(
+                            label: 'Last Connected',
+                            value: Formatters.formatTimestamp(
+                              peer.lastConnectedAt!,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 14),
+                        ],
+                        if (peer.lastSeenAt != null) ...[
+                          const SizedBox(height: 10),
+                          _DetailRow(
+                            label: 'Last Seen',
+                            value: Formatters.formatTimestamp(peer.lastSeenAt!),
+                          ),
+                        ],
+                        if (peer.isPaired) ...[
+                          const SizedBox(height: 12),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  _showRenameAliasDialog(context, ref, peer),
+                              icon: const Icon(Icons.edit_outlined, size: 16),
+                              label: const Text('Edit Local Alias'),
+                            ),
+                          ),
+                        ],
+                        if (peer.lastError != null) ...[
+                          const SizedBox(height: 14),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppColors.errorSoft,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              peer.lastError!,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: AppColors.error,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 18),
+                        Text('Capabilities', style: textTheme.titleSmall),
+                        const SizedBox(height: 10),
+                        if (peer.capabilities.isEmpty)
+                          Text(
+                            'No capabilities advertised yet.',
+                            style: textTheme.bodySmall,
+                          )
+                        else
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final cap in peer.capabilities)
+                                Chip(label: Text(cap)),
+                            ],
+                          ),
                       ],
-                      _ConnectionActions(peer: peer),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (peer.isPaired) ...[
+                    AppSurface(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Trusted Device Controls',
+                            style: textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 4),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text(
+                              'Require confirmation on incoming files',
+                            ),
+                            subtitle: const Text(
+                              'Recommended: always ask before saving incoming transfers.',
+                            ),
+                            value: peer.requireConfirmation,
+                            onChanged: (val) => ref
+                                .read(connectionManagerProvider)
+                                .setTrustSettings(
+                                  peer.deviceId,
+                                  requireConfirmation: val,
+                                  fastAcceptEnabled: val
+                                      ? false
+                                      : peer.fastAcceptEnabled,
+                                ),
+                          ),
+                          if (!peer.requireConfirmation)
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('Enable Fast-Accept (Opt-In)'),
+                              subtitle: const Text(
+                                'Auto-accepts only when destination folder is valid and no filename conflicts exist.',
+                              ),
+                              value: peer.fastAcceptEnabled,
+                              onChanged: (val) => ref
+                                  .read(connectionManagerProvider)
+                                  .setTrustSettings(
+                                    peer.deviceId,
+                                    fastAcceptEnabled: val,
+                                  ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  _ConnectionActions(peer: peer),
+                ],
               ),
             ),
     );
@@ -296,30 +257,28 @@ class _ConnectionActions extends ConsumerWidget {
 
     if (peer.status == ConnectionStatus.connecting ||
         peer.status == ConnectionStatus.awaitingApproval) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2.2),
+      return AppSurface(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.2),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                peer.status == ConnectionStatus.awaitingApproval
+                    ? 'Waiting for ${peer.deviceName} to accept the connection...'
+                    : 'Connecting to ${peer.deviceName}...',
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  peer.status == ConnectionStatus.awaitingApproval
-                      ? 'Waiting for ${peer.deviceName} to accept the connection...'
-                      : 'Connecting to ${peer.deviceName}...',
-                ),
-              ),
-              TextButton(
-                onPressed: manager.cancelActiveAttempt,
-                child: const Text('Cancel'),
-              ),
-            ],
-          ),
+            ),
+            TextButton(
+              onPressed: manager.cancelActiveAttempt,
+              child: const Text('Cancel'),
+            ),
+          ],
         ),
       );
     }
