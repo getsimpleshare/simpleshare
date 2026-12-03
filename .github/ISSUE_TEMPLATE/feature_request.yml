@@ -1,0 +1,33 @@
+name: Feature Request
+description: Propose an offline-first enhancement or feature for SimpleShare.
+title: "[Feature]: "
+labels: ["feature", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: SimpleShare prioritizes offline peer-to-peer sharing without cloud dependencies or accounts.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Component
+      options:
+        - Discovery & Pairing
+        - Transfer Engine
+        - SimpleShare Web
+        - Android App
+        - Windows App
+        - Promotional Website / Docs
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Offline Solution
+    validations:
+      required: true

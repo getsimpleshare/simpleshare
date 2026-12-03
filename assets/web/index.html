@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimpleShare Web</title>
+  <meta name="theme-color" content="#087A46" />
+  <link rel="icon" type="image/png" href="/web/assets/logo.png" />
+  <link rel="apple-touch-icon" href="/web/assets/logo.png" />
+  <link rel="stylesheet" href="/web/css/styles.css" />
+  <link rel="stylesheet" href="/web/css/components.css" />
+  <link rel="stylesheet" href="/web/css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/web/assets/logo.png" alt="SimpleShare Logo" class="brand-logo" width="40" height="40" />
+        <div>
+          <h1 class="brand-title">SimpleShare Web</h1>
+          <p class="brand-subtitle" id="host-summary">Connecting to host...</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="status-pill status-neutral" id="connection-pill">Connecting</span>
+        <button type="button" class="btn btn-outline btn-sm hidden" id="disconnect-btn">Disconnect</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Session expired / disconnected banner -->
+      <section class="banner banner-error hidden" id="session-banner" role="alert">
+        <div>
+          <strong id="session-banner-title">Session unavailable</strong>
+          <p id="session-banner-text">The browser sharing session expired or ended.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="reconnect-btn">Reconnect</button>
+      </section>
+
+      <!-- Manual 6-digit pairing gate (shown when opened without a valid QR token) -->
+      <section class="panel auth-panel hidden" id="auth-panel">
+        <h2>Connect to Host Device</h2>
+        <p class="muted" id="auth-host-info">Enter the 6-digit pairing code shown on the SimpleShare app.</p>
+        <form id="code-form" class="code-form">
+          <input
+            type="text"
+            id="access-code-input"
+            class="input code-input"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            autocomplete="one-time-code"
+            placeholder="000000"
+            aria-label="6-digit pairing code"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Connect</button>
+        </form>
+        <p class="error-text hidden" id="auth-error"></p>
+      </section>
+
+      <!-- Main authenticated workspace -->
+      <div id="workspace" class="hidden">
+        <!-- Browser Home / Navigation -->
+        <nav class="nav-tabs" aria-label="Primary">
+          <button type="button" class="nav-tab active" data-view="home">Home</button>
+          <button type="button" class="nav-tab" data-view="send">Send Files</button>
+          <button type="button" class="nav-tab" data-view="receive">Receive Files</button>
+        </nav>
+
+        <!-- Home View -->
+        <section class="view-section" id="view-home">
+          <div class="grid-two">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 id="home-host-name">Host Device</h2>
+                  <p class="muted" id="home-host-platform">Local network peer</p>
+                </div>
+                <span class="status-pill status-active" id="home-session-pill">Connected</span>
+              </div>
+              <hr class="divider" />
+              <dl class="meta-list">
+                <div>
+                  <dt>This Browser</dt>
+                  <dd id="home-client-name">Browser</dd>
+                </div>
+                <div>
+                  <dt>Session Expires</dt>
+                  <dd id="home-session-expiry">--</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="panel">
+              <h2>Quick Actions</h2>
+              <p class="muted">Transfer directly over your local Wi-Fi or hotspot without internet.</p>
+              <div class="action-grid">
+                <button type="button" class="action-tile action-primary" id="home-go-send">
+                  <span class="action-title">Send Files</span>
+                  <span class="action-sub">Pick files or folders</span>
+                </button>
+                <button type="button" class="action-tile action-soft" id="home-go-receive">
+                  <span class="action-title">Receive Files</span>
+                  <span class="action-sub">Wait for host</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Send View -->
+        <section class="view-section hidden" id="view-send">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Send to <span id="send-host-name">Host</span></h2>
+                <p class="muted">Select files, multiple files, or an entire folder.</p>
+              </div>
+              <div class="picker-buttons">
+                <label class="btn btn-primary" for="file-picker-input">Select Files</label>
+                <input type="file" id="file-picker-input" multiple class="sr-only" />
+                <label class="btn btn-outline hidden" id="folder-picker-label" for="folder-picker-input">Select Folder</label>
+                <input type="file" id="folder-picker-input" webkitdirectory multiple class="sr-only" />
+              </div>
+            </div>
+
+            <div class="drop-zone" id="drop-zone">
+              <p><strong>Drag and drop files here</strong> or use the selection buttons above.</p>
+              <p class="muted small" id="folder-support-note"></p>
+            </div>
+
+            <div id="selection-summary" class="hidden">
+              <div class="summary-bar">
+                <strong id="selection-stats">0 files • 0 B</strong>
+                <div class="summary-actions">
+                  <button type="button" class="btn btn-outline btn-sm" id="clear-selection-btn">Clear</button>
+                  <button type="button" class="btn btn-primary" id="start-send-btn">Send Now</button>
+                </div>
+              </div>
+              <ul class="file-list" id="selected-files-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Receive View -->
+        <section class="view-section hidden" id="view-receive">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Ready to Receive</h2>
+                <p class="muted">Keep this page open. On the SimpleShare app, choose <strong id="receive-client-label">this browser</strong> as the recipient.</p>
+              </div>
+              <span class="status-pill status-active">Listening</span>
+            </div>
+
+            <div class="notice notice-soft" id="dir-picker-notice">
+              <div id="dir-picker-status">Files will be downloaded using your browser's standard download manager.</div>
+              <button type="button" class="btn btn-outline btn-sm hidden" id="choose-dir-btn">Choose Save Folder</button>
+            </div>
+
+            <!-- Incoming offer panel -->
+            <div class="incoming-offer hidden" id="incoming-offer-box">
+              <h3>Incoming Transfer Request</h3>
+              <p class="muted" id="offer-summary-text"></p>
+              <ul class="file-list compact" id="offer-files-list"></ul>
+              <div class="offer-actions">
+                <button type="button" class="btn btn-outline" id="decline-offer-btn">Decline</button>
+                <button type="button" class="btn btn-primary" id="accept-offer-btn">Accept &amp; Download</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Active Transfer / Completion Panel -->
+        <section class="panel hidden" id="transfer-panel">
+          <div class="panel-header">
+            <div>
+              <h2 id="transfer-title">Transferring...</h2>
+              <p class="muted" id="transfer-subtitle"></p>
+            </div>
+            <span class="status-pill status-neutral" id="transfer-status-pill">Preparing</span>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <strong id="transfer-percent">0%</strong>
+              <span id="transfer-bytes">0 B / 0 B</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="transfer-progress-bar"></div>
+            </div>
+            <div class="progress-metrics">
+              <span id="transfer-speed">0 B/s</span>
+              <span id="transfer-file-counts">0 / 0 files</span>
+            </div>
+          </div>
+
+          <ul class="file-list compact" id="transfer-files-list"></ul>
+
+          <div class="transfer-footer">
+            <button type="button" class="btn btn-outline" id="cancel-transfer-btn">Cancel Transfer</button>
+            <button type="button" class="btn btn-primary hidden" id="transfer-done-btn">Done</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/web/js/sha256.js"></script>
+  <script src="/web/js/api.js"></script>
+  <script src="/web/js/session.js"></script>
+  <script src="/web/js/events.js"></script>
+  <script src="/web/js/transfers.js"></script>
+  <script src="/web/js/ui.js"></script>
+  <script src="/web/js/app.js"></script>
+</body>
+</html>

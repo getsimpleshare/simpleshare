@@ -1,0 +1,6 @@
+# Copy to android/key.properties locally for release signing.
+# Never commit android/key.properties or *.jks files to source control.
+storePassword=[STORE_PASSWORD]
+keyPassword=[KEY_PASSWORD]
+keyAlias=[KEY_ALIAS]
+storeFile=[PATH_TO_KEYSTORE_JKS]

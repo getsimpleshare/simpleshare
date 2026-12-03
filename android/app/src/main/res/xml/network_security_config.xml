@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SimpleShare operates strictly offline on local area networks (Wi-Fi, mobile
+  hotspots, USB tethering) communicating directly with dynamic peer DHCP IPv4
+  addresses over local HTTP. Android <domain-config> only matches hostnames and
+  cannot enumerate dynamic LAN IPv4 subnets, so local cleartext traffic is
+  permitted while internet/cloud access is unused by the application.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

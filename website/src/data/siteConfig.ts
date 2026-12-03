@@ -1,0 +1,234 @@
+export interface PlatformReleaseInfo {
+  id: 'android' | 'windows' | 'browser';
+  name: string;
+  subtitle: string;
+  version: string;
+  requirements: string;
+  description: string;
+  primaryUrl: string;
+  primaryLabel: string;
+  secondaryUrl: string;
+  secondaryLabel: string;
+  unavailableNote: string;
+  releaseNotes: string[];
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface ShowcaseScreen {
+  id: string;
+  label: string;
+  platformTag: string;
+  summary: string;
+  details: string[];
+}
+
+const trimEnv = (val: string | undefined): string => (val ?? '').trim();
+
+export const siteConfig = {
+  productName: 'SimpleShare',
+  tagline: 'Share freely. Connect directly.',
+  positioning: 'Fast. Private. Offline.',
+  siteUrl: trimEnv(import.meta.env.VITE_SITE_URL),
+  githubUrl: trimEnv(import.meta.env.VITE_GITHUB_URL),
+  contactEmail: trimEnv(import.meta.env.VITE_CONTACT_EMAIL),
+  appVersion: '1.0.0+1',
+  androidPackageId: 'com.simpleshare.simpleshare',
+  releases: {
+    androidPlayUrl: trimEnv(import.meta.env.VITE_ANDROID_PLAY_URL),
+    androidApkUrl: trimEnv(import.meta.env.VITE_ANDROID_APK_URL),
+    windowsStoreUrl: trimEnv(import.meta.env.VITE_WINDOWS_STORE_URL),
+    windowsMsixUrl: trimEnv(import.meta.env.VITE_WINDOWS_MSIX_URL),
+  },
+} as const;
+
+export const platformReleases: PlatformReleaseInfo[] = [
+  {
+    id: 'android',
+    name: 'Android',
+    subtitle: 'Android phones & tablets',
+    version: '1.0.0+1',
+    requirements: 'Android SDK target / SAF storage support • Camera permission optional (QR scan only)',
+    description:
+      'Discover Windows and Android peers over local Wi-Fi, hotspot, or USB tethering, share directly from Android’s system Share Sheet, and save to user-chosen folders via Storage Access Framework.',
+    primaryUrl: siteConfig.releases.androidPlayUrl,
+    primaryLabel: 'Google Play',
+    secondaryUrl: siteConfig.releases.androidApkUrl,
+    secondaryLabel: 'Signed APK / AAB',
+    unavailableNote: 'Coming soon — awaiting production keystore signing and Google Play release.',
+    releaseNotes: [
+      'Storage Access Framework destination picking with zero legacy full-storage permissions',
+      'Foreground sync notification with WakeLock & MulticastLock support during active transfers',
+      'Android Share Sheet integration (single & multiple files) + English & Hindi UI',
+    ],
+  },
+  {
+    id: 'windows',
+    name: 'Windows',
+    subtitle: 'Windows 10 / 11 desktop (x64)',
+    version: '1.0.0',
+    requirements: 'Windows 10 / 11 (x64) • Private network profile allowed in Windows Defender Firewall',
+    description:
+      'Full desktop experience with NavigationRail layout, File Explorer drag-and-drop, hardware-accelerated Windows CNG SHA-256 verification, and keyboard shortcuts (Ctrl+1–5, F5).',
+    primaryUrl: siteConfig.releases.windowsStoreUrl,
+    primaryLabel: 'Microsoft Store',
+    secondaryUrl: siteConfig.releases.windowsMsixUrl,
+    secondaryLabel: 'MSIX Package',
+    unavailableNote: 'Coming soon — awaiting desktop C++ build toolchain completion and package signing.',
+    releaseNotes: [
+      'Windows CNG (bcrypt.dll) SHA-256 verification + 512 KiB buffered staging I/O',
+      'Host SimpleShare Web sessions directly so any nearby browser can send or receive',
+      'Optional per-user Windows startup toggle and active-transfer exit confirmation guard',
+    ],
+  },
+  {
+    id: 'browser',
+    name: 'Browser (SimpleShare Web)',
+    subtitle: 'Chrome & Microsoft Edge on your local network',
+    version: 'Built into host app (v1.0)',
+    requirements: 'Modern Chrome or Edge connected to the host device’s Wi-Fi, hotspot, or LAN',
+    description:
+      'Share or receive files from a browser without installing SimpleShare. Open the QR code or local http://<lan-ip>:<port> URL hosted directly by the Android or Windows SimpleShare app.',
+    primaryUrl: '',
+    primaryLabel: 'Hosted Inside SimpleShare App',
+    secondaryUrl: '',
+    secondaryLabel: '',
+    unavailableNote:
+      'Runs locally from SimpleShare → Browser Sharing on your Android or Windows device (not hosted on the public web).',
+    releaseNotes: [
+      'Single-use QR bootstrap token + 6-digit manual access code fallback',
+      'Real-time WebSocket progress, SHA-256 verification, and offset-resume uploads',
+      'Tested in headless Chrome 158 & Microsoft Edge 158 against a local SimpleShare server',
+    ],
+  },
+];
+
+export const faqs: FaqItem[] = [
+  {
+    question: 'What is SimpleShare?',
+    answer:
+      'SimpleShare is an offline peer-to-peer local file-sharing application for Android, Windows, and local web browsers (SimpleShare Web). It transfers files, folders, and short text snippets directly across devices on the same network.',
+  },
+  {
+    question: 'Does SimpleShare require internet?',
+    answer:
+      'No. File transfers, device discovery, QR pairing, and SimpleShare Web run over your local Wi-Fi, mobile hotspot, or USB tethering network without cloud storage, user accounts, or external signaling servers.',
+  },
+  {
+    question: 'Can I transfer files between Android and Windows?',
+    answer:
+      'Yes. SimpleShare is built specifically for Android ↔ Windows, Android ↔ Android, Windows ↔ Windows, and Browser ↔ Android/Windows transfers over a reachable local subnet. Native cross-device runs await final signed device testing.',
+  },
+  {
+    question: 'Does it support large files?',
+    answer:
+      'Yes. Files stream over local HTTP with 512 KiB chunked reads/writes, backpressure streaming, SHA-256 checksum verification, .simpleshare.part staging, and byte-offset resume recovery instead of loading whole files into RAM.',
+  },
+  {
+    question: 'Can I transfer entire folders?',
+    answer:
+      'Yes. SimpleShare preserves nested folder hierarchy and empty directories across native Android/Windows transfers as well as drag-and-drop or folder-picker uploads in compatible browsers.',
+  },
+  {
+    question: 'Is an account required?',
+    answer:
+      'No. SimpleShare has no accounts, sign-ups, profiles, telemetry, or cloud sync.',
+  },
+  {
+    question: 'Where are received files saved?',
+    answer:
+      'On Windows, files save to your chosen destination folder (defaulting inside Downloads/SimpleShare). On Android, you select a folder via the system Storage Access Framework picker. File conflict rules default to safe renaming (rename, skip, or explicit replace).',
+  },
+  {
+    question: 'Is browser sharing supported?',
+    answer:
+      'Yes. Start Browser Sharing inside SimpleShare on Android or Windows to generate a local LAN URL and QR code. Another device can open that local address in Chrome or Edge to send or receive files without installing an app.',
+  },
+  {
+    question: 'Why can’t my devices find each other?',
+    answer:
+      'Common causes include Guest/Public Wi-Fi AP Isolation (which blocks device-to-device traffic), an active VPN tunnel, Windows Defender Firewall set to Public instead of Private network, or routers dropping UDP multicast. Use SimpleShare’s built-in Troubleshooting sheet, switch to a Private Wi-Fi/hotspot, or connect via QR code / manual IP.',
+  },
+  {
+    question: 'Does it work on mobile hotspots?',
+    answer:
+      'Yes. When multicast is filtered by a hotspot or router, SimpleShare supplements UDP multicast and broadcast with direct HTTP peer registration and gateway (.1) endpoint probing plus manual QR/IP pairing.',
+  },
+  {
+    question: 'Is SimpleShare free?',
+    answer:
+      'SimpleShare is built with zero ads, subscriptions, or paywalls.',
+  },
+];
+
+export const showcaseScreens: ShowcaseScreen[] = [
+  {
+    id: 'home',
+    label: 'Home & Quick Actions',
+    platformTag: 'Windows & Android',
+    summary: 'At-a-glance device identity, local network reachability status, and direct Send / Receive / Browser Sharing entry points.',
+    details: [
+      'Displays active local IPv4 address, HTTP listener port, and saved storage destination',
+      'Clean NavigationRail on desktop and bottom NavigationBar on mobile viewports',
+      'Zero accounts or background cloud sync indicators',
+    ],
+  },
+  {
+    id: 'nearby',
+    label: 'Nearby Devices & QR Pairing',
+    platformTag: 'Discovery Engine',
+    summary: 'Automatic local peer list combining UDP multicast, broadcast, and HTTP peer registration with one-tap Favorites.',
+    details: [
+      'Displays device platform, alias, favorite star, and discovery method',
+      'Includes QR pairing scanner/generator and Manual IP + port dialog',
+      'Built-in Network Troubleshooting guide for AP isolation and Windows Firewall',
+    ],
+  },
+  {
+    id: 'send',
+    label: 'Send Files, Folders & Text',
+    platformTag: 'Files + Clipboard',
+    summary: 'Queue individual files, entire nested folders, drag-and-drop items, or offline text/URL snippets with explicit consent.',
+    details: [
+      'Preserves relative directory structure and empty folder markers',
+      'Explicit on-tap "Paste Clipboard" action — no background clipboard snooping',
+      'Choose any nearby peer or connected SimpleShare Web browser client',
+    ],
+  },
+  {
+    id: 'approval',
+    label: 'Incoming Transfer & Conflicts',
+    platformTag: 'Consent Gate',
+    summary: 'Receivers always review sender identity, file count, total size, and conflict policy before any byte is written.',
+    details: [
+      'Per-offer file conflict policy selector: Rename (default), Skip, or Replace',
+      'Scoped bearer upload tokens are minted only after explicit receiver approval',
+      'Optional per-device fast-accept stays disabled by default until manually opted in',
+    ],
+  },
+  {
+    id: 'progress',
+    label: 'Progress & Completion',
+    platformTag: 'High-Speed Pipeline',
+    summary: 'Live throttled transfer speed (decimal MB/s), calculated ETA, pause/resume/cancel controls, and SHA-256 verification status.',
+    details: [
+      'Streams chunks with bounded memory and keeps device awake during active transfers',
+      'Atomic promotion from .simpleshare.part only after matching SHA-256 digest',
+      'Clean completion card with one-tap open folder / share again actions',
+    ],
+  },
+  {
+    id: 'web',
+    label: 'SimpleShare Web (Browser)',
+    platformTag: 'Chrome & Edge LAN UI',
+    summary: 'Host-served web interface inside SimpleShare native apps so any nearby browser can send or download files over LAN.',
+    details: [
+      'Single-use QR bootstrap token scrubbed from browser URL history + 6-digit fallback code',
+      'Strict Host, Origin, and X-SimpleShare-CSRF validation with max 5 clients',
+      'Note: Native Android & Windows store screenshots will be added after signed release builds run on target devices.',
+    ],
+  },
+];

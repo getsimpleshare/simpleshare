@@ -1,0 +1,21 @@
+:root {
+  --deep-forest: #06452d;
+  --primary-emerald: #087a46;
+  --accent-emerald: #0daa65;
+  --soft-mint: #e7f5ed;
+  --bg: #f8faf8;
+  --surface: #ffffff;
+  --surface-subtle: #f1f6f3;
+  --text: #17251d;
+  --text-secondary: #5a6a61;
+  --border: #e5ebe6;
+  --border-strong: #cdd8d1;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --max-width: 1140px;
+  --legal-width: 780px;
+  --shadow-soft: 0 10px 30px rgba(6, 69, 45, 0.06);
+  --shadow-card: 0 4px 16px rgba(6, 69, 45, 0.04);
+}

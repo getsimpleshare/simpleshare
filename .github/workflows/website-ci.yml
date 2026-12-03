@@ -1,0 +1,55 @@
+name: Promotional Website CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "website/**"
+      - ".github/workflows/website-ci.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "website/**"
+      - ".github/workflows/website-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-website:
+    name: Typecheck & Vite Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: "website/package-lock.json"
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npm run typecheck
+
+      - name: Build production static bundle
+        run: npm run build
+
+      - name: Upload static dist artifact (no auto-deploy)
+        uses: actions/upload-artifact@v4
+        with:
+          name: simpleshare-website-dist
+          path: website/dist/
+          retention-days: 14

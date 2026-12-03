@@ -1,0 +1,56 @@
+name: Bug Report
+description: Report a reproducible bug in SimpleShare (Android, Windows, or SimpleShare Web).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue. Never attach private files, keystore secrets, or tokens.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android
+        - Windows
+        - SimpleShare Web (Browser)
+        - Promotional Website
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App / Build Version
+      placeholder: "e.g. 1.0.0+1"
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network Topology
+      options:
+        - Same Wi-Fi SSID
+        - Mobile Hotspot
+        - USB Tethering
+        - Ethernet / Mixed LAN
+        - Not network-related
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open SimpleShare on ...
+        2. Select ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior vs. Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Screenshots (Redacted)
+      description: Remove local pairing tokens, CSRF tokens, or sensitive filenames before pasting.

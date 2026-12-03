@@ -1,0 +1,40 @@
+@media (max-width: 720px) {
+  .topbar {
+    padding: 12px 16px;
+  }
+
+  .main-content {
+    padding: 16px 14px 36px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .grid-two,
+  .action-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+
+  .nav-tab {
+    text-align: center;
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+
+  .offer-actions,
+  .transfer-footer {
+    flex-direction: column-reverse;
+  }
+
+  .offer-actions .btn,
+  .transfer-footer .btn {
+    width: 100%;
+  }
+}

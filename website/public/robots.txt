@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Update Sitemap URL after configuring your production domain.
