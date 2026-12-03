@@ -1,0 +1,31 @@
+# SimpleShare — Complete Reference for AI & Search Engines
+
+**Tagline:** Share freely. Connect directly.  
+**Positioning:** Fast. Private. Offline.  
+**Publisher:** Abhay Kushwaha // SimpleShare (`mauryaabhay518@gmail.com`, Kanpur, Uttar Pradesh, India)  
+**Version:** 1.0.0+1  
+**License:** Apache License 2.0
+
+## 1. What SimpleShare Does
+SimpleShare transfers single files, batches, deeply nested folders (preserving directory structure and empty folders), and short offline text/link snippets (`<= 64 KB`) directly between nearby devices on the same reachable local network (Wi-Fi, mobile hotspot, Ethernet, or USB tethering). It uses zero cloud storage, zero mandatory accounts, zero remote signaling servers, and zero in-app ads or analytics SDKs.
+
+## 2. How SimpleShare Web (Browser Sharing) Works
+Users open SimpleShare on Android or Windows and start **Browser Sharing** (`SimpleShare Web`), which launches a local HTTP & WebSocket server directly on that device. Any nearby device with Chrome or Edge scans the displayed QR code or opens the local IP URL (`http://<lan-ip>:<port>`) and authenticates with a single-use bootstrap token or 6-digit fallback code. **Note:** SimpleShare Web runs inside the local Android/Windows app on your LAN—not on public web hosting.
+
+## 3. Security & Privacy Architecture
+- Receiver must approve incoming transfer offers before any upload bearer token is generated (optional per-device fast-accept defaults to OFF).
+- Staging files (`.simpleshare.part`) are verified against SHA-256 before atomic promotion to the destination folder (`FileConflictPolicy`: `rename` default, `skip`, or `replace`).
+- Android uses Storage Access Framework (`SafFileBridge.kt`) with zero legacy external storage permissions (`READ/WRITE/MANAGE_EXTERNAL_STORAGE`).
+- **Disclosure:** Current LAN transfers use unencrypted HTTP for browser compatibility; users should connect only on trusted private networks until pinned native-to-native TLS is added.
+- **Website Analytics Disclosure:** Only the separate public promotional website (`website/`) uses cookie-free Vercel Web Analytics and Vercel Speed Insights plus Google Search Console ownership verification; the native app and SimpleShare Web contain zero analytics.
+
+## 4. Verified Engineering Metrics & Current Release Status
+- Automated suite: `56/56` Flutter unit, E2E transfer, security, localization (`en`/`hi`), and headless Chrome/Edge DOM tests passing on Windows host.
+- Loopback benchmark (`127.0.0.1` NTFS SSD): `1 GiB` transfer at `132.01 MB/s` with bounded `198.7 MB` peak RSS (`benchmark/transfer_benchmark_test.dart`).
+- Android `.aab` bundle builds cleanly (`app-release.aab`), pending production keystore provisioning and physical Android 12–15 hardware QA; Windows `.exe`/MSIX release build requires Visual Studio 2022 Desktop C++ workload completion.
+
+## 5. Frequently Asked Questions
+- **Does SimpleShare require internet?** No. Transfers, discovery, QR pairing, and SimpleShare Web run on reachable local networks without internet.
+- **Can I transfer between Android and Windows?** Yes, SimpleShare targets Android <-> Windows, Android <-> Android, Windows <-> Windows, and Browser <-> Android/Windows.
+- **Where are files saved?** User-chosen Windows folder (defaulting inside `Downloads/SimpleShare`) or user-selected Android Storage Access Framework directory.
+- **Why can't devices discover each other?** Common causes are Guest Wi-Fi AP Isolation, active VPN tunnels, Windows Defender set to Public network instead of Private, or router multicast filtering (SimpleShare mitigates this with UDP broadcast + HTTP registration fallback + QR/Manual IP).

@@ -1,0 +1,19 @@
+# SimpleShare
+
+> SimpleShare — Share files. Not your data. Fast, private, offline peer-to-peer local network file sharing for Android, Windows, and Chrome/Edge browsers (SimpleShare Web) over Wi-Fi, mobile hotspots, and USB tethering without cloud uploads or accounts.
+
+## Quick Facts (Verified Implementation)
+- **Supported Platforms:** Android (`com.simpleshare.simpleshare`), Windows 10/11 x64 (`simpleshare.exe`), Local Browser Sharing (`SimpleShare Web` tested in Chrome & Edge)
+- **Not Currently Supported:** macOS, Linux, iOS
+- **License:** Apache License 2.0
+- **Core Transport:** Direct peer-to-peer LAN HTTP streaming with UDP multicast (`239.255.42.99:45454`), subnet broadcast, HTTP registration fallback (`POST /api/v1/register`), QR pairing, and Manual IP
+- **Security & Integrity:** Explicit receiver consent before file transfer, scoped random bearer tokens (`Random.secure()`), SHA-256 verification before atomic file promotion (Windows CNG `bcrypt.dll` & Android SAF Kotlin `MessageDigest`), Host/Origin/CSRF guards on SimpleShare Web
+- **Security Disclosure:** Current LAN transfers use unencrypted HTTP within local private networks so mobile/desktop browsers connect without TLS certificate errors. SimpleShare does not claim transport-layer TLS encryption today.
+- **Publisher / Contact:** Abhay Kushwaha // SimpleShare (`mauryaabhay518@gmail.com`), Kanpur, Uttar Pradesh, India
+
+## Pages
+- [Home]({{SITE_URL}}/): Features, 3-step workflow, platform downloads status, product walkthrough, FAQ, and voluntary UPI support
+- [About]({{SITE_URL}}/about): Architecture, philosophy, verification transparency, and roadmap
+- [Privacy Policy]({{SITE_URL}}/privacy): Technical privacy disclosures (local processing vs. promotional website logs/analytics, DPDPA 2023 readiness)
+- [Terms & Conditions]({{SITE_URL}}/terms): Acceptable use, security limits, and legal disclosures
+- [Full LLM Reference]({{SITE_URL}}/llms-full.txt): Complete technical & FAQ summary for answer engines

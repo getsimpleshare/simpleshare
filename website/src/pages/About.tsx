@@ -105,6 +105,43 @@ export const About: React.FC = () => {
         </section>
 
         <section className="legal-section">
+          <h2>Engineering Verification &amp; Transparency</h2>
+          <p>
+            To keep technical claims verifiable, all architectural and
+            performance notes published on this site reflect audited repository
+            behavior rather than marketing estimates:
+          </p>
+          <ul>
+            <li>
+              <strong>Maintainer &amp; Editorial Ownership:</strong> Maintained
+              by <strong>{siteConfig.publisherName}</strong> ({siteConfig.postalAddress})
+              under the Apache-2.0 license. Last editorial &amp; compliance
+              review: <strong>{siteConfig.lastUpdatedDate}</strong>.
+            </li>
+            <li>
+              <strong>Automated Verification:</strong> Core protocol, transfer
+              state machine, and UI integration checks cover 56/56 Flutter unit
+              and widget tests alongside automated Chrome and Microsoft Edge
+              browser-flow verification.
+            </li>
+            <li>
+              <strong>Measured Loopback Benchmark:</strong> Streaming a 1 GiB
+              local transfer completed at 132.01 MB/s with 198.7 MB peak resident
+              memory (measured on local loopback hardware).
+            </li>
+            <li>
+              <strong>Storage &amp; Transport Disclosures:</strong> Android
+              storage writes use scoped Storage Access Framework (SAF) APIs
+              without requesting broad all-files access. Local LAN HTTP
+              transfers are cleartext on the trusted local subnet today and
+              require explicit receiver approval before transfer starts;
+              pinned-certificate TLS and signed Windows/Android store binaries
+              remain on the engineering roadmap.
+            </li>
+          </ul>
+        </section>
+
+        <section className="legal-section">
           <h2>Publisher &amp; Project Links</h2>
           <ul>
             <li>

@@ -8,6 +8,15 @@
       name="description"
       content="Move files directly between Android, Windows, and local browsers over your Wi-Fi, hotspot, or USB tethering network. No cloud uploads. No accounts."
     />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="author" content="Abhay Kushwaha // SimpleShare" />
+    <meta name="theme-color" content="#087A46" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="SimpleShare" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="SimpleShare — Share files. Not your data." />
     <meta
@@ -15,12 +24,51 @@
       content="Fast, private, offline local network file sharing between Android, Windows, and SimpleShare Web."
     />
     <meta property="og:image" content="/logo/simpleshare-logo.png" />
+    <meta property="og:image:alt" content="SimpleShare dark emerald brand logo" />
+
+    <!-- Twitter / Social Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SimpleShare — Share files. Not your data." />
+    <meta
+      name="twitter:description"
+      content="Fast, private, offline local network file sharing between Android, Windows, and SimpleShare Web."
+    />
+    <meta name="twitter:image" content="/logo/simpleshare-logo.png" />
+
+    <!-- Google Search Console Verification -->
     <meta
       name="google-site-verification"
       content="XPPhyH9e-Ko03yKpc_9DcLcCOmjkC4BgyUPD2ydnxAg"
     />
+
     <link rel="icon" type="image/png" href="/logo/favicon.png" />
     <link rel="apple-touch-icon" href="/logo/simpleshare-logo.png" />
+    <link rel="alternate" type="text/plain" title="LLMs Context" href="/llms.txt" />
+
+    <!-- Static Fallback JSON-LD for Non-JS Crawlers -->
+    <script id="simpleshare-jsonld" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SimpleShare",
+        "alternateName": "SimpleShare Web",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Android, Windows, Web Browser",
+        "softwareVersion": "1.0.0+1",
+        "description": "Offline peer-to-peer local network file sharing across Android, Windows, and Chrome/Edge browsers without cloud uploads or accounts.",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Abhay Kushwaha",
+          "email": "mauryaabhay518@gmail.com"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
