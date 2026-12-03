@@ -12,11 +12,12 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final (bg, fg) = switch (tone) {
-      StatusTone.active => (AppColors.successSoft, AppColors.success),
-      StatusTone.warning => (AppColors.warningSoft, AppColors.warning),
-      StatusTone.error => (AppColors.errorSoft, AppColors.error),
-      StatusTone.neutral => (AppColors.surfaceSubtle, AppColors.textSecondary),
+      StatusTone.active => (palette.successSoft, palette.success),
+      StatusTone.warning => (palette.warningSoft, palette.warning),
+      StatusTone.error => (palette.errorSoft, palette.error),
+      StatusTone.neutral => (palette.surfaceSubtle, palette.textSecondary),
     };
 
     return Container(

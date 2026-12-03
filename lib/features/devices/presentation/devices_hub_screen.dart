@@ -22,13 +22,14 @@ class _DevicesHubScreenState extends State<DevicesHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Column(
       children: [
         Container(
           width: double.infinity,
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(bottom: BorderSide(color: AppColors.border)),
+          decoration: BoxDecoration(
+            color: palette.surface,
+            border: Border(bottom: BorderSide(color: palette.border)),
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,

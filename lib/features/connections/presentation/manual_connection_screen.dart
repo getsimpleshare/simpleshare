@@ -205,37 +205,38 @@ class _AttemptStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final status = attempt.status as ConnectionStatus;
 
     final (bg, fg, title, subtitle) = switch (status) {
       ConnectionStatus.connecting => (
-        AppColors.softMint,
-        AppColors.deepForest,
+        palette.softMint,
+        palette.deepForest,
         'Connecting...',
         'Reaching ${attempt.targetLabel} on the local network.',
       ),
       ConnectionStatus.awaitingApproval => (
-        AppColors.warningSoft,
-        AppColors.warning,
+        palette.warningSoft,
+        palette.warning,
         'Waiting for approval',
         'Accept the incoming connection request on ${attempt.targetLabel}.',
       ),
       ConnectionStatus.connected => (
-        AppColors.successSoft,
-        AppColors.success,
+        palette.successSoft,
+        palette.success,
         'Connected',
         'Successfully paired with ${attempt.targetLabel}.',
       ),
       ConnectionStatus.failed => (
-        AppColors.errorSoft,
-        AppColors.error,
+        palette.errorSoft,
+        palette.error,
         'Connection failed',
         (attempt.errorMessage as String?) ?? 'Could not connect.',
       ),
       _ => (
-        AppColors.surfaceSubtle,
-        AppColors.textSecondary,
+        palette.surfaceSubtle,
+        palette.textSecondary,
         status.label,
         attempt.targetLabel as String,
       ),

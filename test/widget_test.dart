@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simpleshare/app/app.dart';
 import 'package:simpleshare/app/providers/core_providers.dart';
+import 'package:simpleshare/app/theme/app_colors.dart';
 import 'package:simpleshare/core/networking/network_interface_service.dart';
 import 'package:simpleshare/core/platform/android_multicast_lock.dart';
 import 'package:simpleshare/core/transfer/transfer_manager.dart';
@@ -249,6 +250,91 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 200));
       expect(find.text('Settings & Diagnostics'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Dark mode persists from Settings and applies dark emerald palette across Home, Send, Receive, Devices, History',
+    (WidgetTester tester) async {
+      await pumpResponsiveShell(tester, const Size(1200, 800));
+
+      // Open Settings from NavigationRail and switch Appearance to Dark
+      await tester.tap(find.byTooltip('Settings (Ctrl+,)'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final themeDropdown = find
+          .widgetWithText(DropdownButton<String>, 'System Default')
+          .first;
+      await tester.ensureVisible(themeDropdown);
+      await tester.tap(themeDropdown);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.text('Dark').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('simpleshare.settings.theme_mode'), 'dark');
+
+      final settingsCtx = tester.element(find.text('Settings & Diagnostics'));
+      expect(Theme.of(settingsCtx).brightness, Brightness.dark);
+      expect(AppColors.of(settingsCtx).background, AppPalette.dark.background);
+
+      // Return to shell and cycle tabs in Dark Mode
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      for (final label in ['Send', 'Receive', 'Devices', 'History', 'Home']) {
+        await tester.tap(find.text(label).first);
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Fits compact phone (320x568), landscape phone (844x390), and Android tablets (600x960, 800x1280) without overflow',
+    (WidgetTester tester) async {
+      final viewports = <(Size, bool)>[
+        (const Size(320, 568), false),
+        (const Size(844, 390), false),
+        (const Size(600, 960), false),
+        (const Size(800, 1280), true),
+      ];
+
+      await pumpResponsiveShell(tester, viewports.first.$1);
+
+      for (final (size, expectRail) in viewports) {
+        tester.view.physicalSize = size;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 150));
+
+        expect(
+          find.byType(NavigationRail),
+          expectRail ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.byType(NavigationBar),
+          expectRail ? findsNothing : findsOneWidget,
+        );
+
+        for (final label in ['Send', 'Receive', 'Devices', 'History', 'Home']) {
+          await tester.tap(find.text(label).first);
+          await tester.pump(const Duration(milliseconds: 120));
+        }
+
+        // Open Settings even on smallest phone and landscape viewports
+        await tester.tap(find.byTooltip('Settings').first);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(find.text('Settings & Diagnostics'), findsOneWidget);
+        await tester.pageBack();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(tester.takeException(), isNull);
+      }
     },
   );
 }

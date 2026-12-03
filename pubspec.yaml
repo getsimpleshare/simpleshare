@@ -53,6 +53,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  msix: ^3.18.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -102,3 +103,15 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+msix_config:
+  display_name: SimpleShare
+  publisher_display_name: Abhay Kushwaha // SimpleShare
+  identity_name: com.simpleshare.simpleshare
+  msix_version: 1.0.0.0
+  logo_path: assets/branding/simpleshare_logo.png
+  trim_logo: false
+  capabilities: privateNetworkClientServer
+  languages: en-us, hi-in
+  architecture: x64
+  output_name: simpleshare

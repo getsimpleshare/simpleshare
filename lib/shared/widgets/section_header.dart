@@ -30,7 +30,7 @@ class SectionHeader extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: AppColors.of(context).textSecondary,
                   ),
                 ),
               ],

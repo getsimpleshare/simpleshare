@@ -8,24 +8,25 @@ class AppSurface extends StatelessWidget {
     super.key,
     required this.child,
     this.padding,
-    this.color = AppColors.surface,
-    this.borderColor = AppColors.border,
+    this.color,
+    this.borderColor,
     this.radius = AppSpacing.radiusMd,
   });
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
-  final Color color;
-  final Color borderColor;
+  final Color? color;
+  final Color? borderColor;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: color,
+        color: color ?? palette.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor),
+        border: Border.all(color: borderColor ?? palette.border),
       ),
       padding: padding,
       child: child,
@@ -64,7 +65,7 @@ class AppPageScrollView extends StatelessWidget {
         );
         if (onRefresh == null) return content;
         return RefreshIndicator(
-          color: AppColors.primary,
+          color: AppColors.of(context).primary,
           onRefresh: onRefresh!,
           child: content,
         );
@@ -80,26 +81,27 @@ class AppIconBadge extends StatelessWidget {
     required this.icon,
     this.size = 38,
     this.iconSize = 19,
-    this.backgroundColor = AppColors.softMint,
-    this.iconColor = AppColors.primary,
+    this.backgroundColor,
+    this.iconColor,
   });
 
   final IconData icon;
   final double size;
   final double iconSize;
-  final Color backgroundColor;
-  final Color iconColor;
+  final Color? backgroundColor;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: backgroundColor ?? palette.softMint,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Icon(icon, color: iconColor, size: iconSize),
+      child: Icon(icon, color: iconColor ?? palette.primary, size: iconSize),
     );
   }
 }

@@ -180,12 +180,13 @@ class _RequestSummaryBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceSubtle,
+        color: palette.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: palette.border),
       ),
       child: Row(
         children: [
@@ -193,10 +194,10 @@ class _RequestSummaryBody extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.softMint,
+              color: palette.softMint,
               borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(request.platform.icon, color: AppColors.primary),
+            child: Icon(request.platform.icon, color: palette.primary),
           ),
           const SizedBox(width: 12),
           Expanded(

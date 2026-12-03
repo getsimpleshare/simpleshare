@@ -372,6 +372,7 @@ class _PrimarySendBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final statusText = !hasPayload
         ? 'Select files, a folder, or text to share'
@@ -380,9 +381,9 @@ class _PrimarySendBar extends StatelessWidget {
         : '$summaryCount${totalBytesLabel != null ? " ($totalBytesLabel)" : ""} → $recipientName';
 
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        border: Border(top: BorderSide(color: palette.border)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Center(
@@ -399,8 +400,8 @@ class _PrimarySendBar extends StatelessWidget {
                       statusText,
                       style: textTheme.bodySmall?.copyWith(
                         color: hasPayload && hasRecipient
-                            ? AppColors.textPrimary
-                            : AppColors.textSecondary,
+                            ? palette.textPrimary
+                            : palette.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                       maxLines: 1,
@@ -468,6 +469,7 @@ class _SelectionPane extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(sendSelectionProvider.notifier);
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
 
@@ -549,13 +551,13 @@ class _SelectionPane extends ConsumerWidget {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.softMint,
+                      color: palette.softMint,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       'Offline URL preview (${preview.scheme}): ${preview.displayHost}',
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.deepForest,
+                        color: palette.deepForest,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -578,8 +580,8 @@ class _SelectionPane extends ConsumerWidget {
     final folderSummaries = _summarizeFolders(selection);
 
     Widget filesSurface = AppSurface(
-      color: isDragging ? AppColors.softMint : AppColors.surface,
-      borderColor: isDragging ? AppColors.primary : AppColors.border,
+      color: isDragging ? palette.softMint : palette.surface,
+      borderColor: isDragging ? palette.primary : palette.border,
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -595,8 +597,8 @@ class _SelectionPane extends ConsumerWidget {
               ),
               FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.softMint,
-                  foregroundColor: AppColors.deepForest,
+                  backgroundColor: palette.softMint,
+                  foregroundColor: palette.deepForest,
                 ),
                 onPressed: selection.isPicking ? null : notifier.pickMedia,
                 icon: const Icon(Icons.photo_library_outlined, size: 16),
@@ -604,8 +606,8 @@ class _SelectionPane extends ConsumerWidget {
               ),
               FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.surfaceSubtle,
-                  foregroundColor: AppColors.textPrimary,
+                  backgroundColor: palette.surfaceSubtle,
+                  foregroundColor: palette.textPrimary,
                 ),
                 onPressed: selection.isPicking ? null : notifier.pickFolder,
                 icon: const Icon(Icons.folder_outlined, size: 16),
@@ -624,14 +626,14 @@ class _SelectionPane extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(
               selection.errorMessage!,
-              style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+              style: textTheme.bodySmall?.copyWith(color: palette.error),
             ),
           ],
           if (selection.skippedCount > 0) ...[
             const SizedBox(height: 6),
             Text(
               '${selection.skippedCount} unreadable item(s) or symlinks were skipped.',
-              style: textTheme.bodySmall?.copyWith(color: AppColors.warning),
+              style: textTheme.bodySmall?.copyWith(color: palette.warning),
             ),
           ],
           if (selection.isPicking) ...[
@@ -664,10 +666,10 @@ class _SelectionPane extends ConsumerWidget {
                 children: [
                   for (final folder in folderSummaries)
                     Chip(
-                      avatar: const Icon(
+                      avatar: Icon(
                         Icons.folder_rounded,
                         size: 15,
-                        color: AppColors.primary,
+                        color: palette.primary,
                       ),
                       label: Text('${folder.name} (${folder.count} files)'),
                     ),
@@ -768,7 +770,7 @@ class _SelectedFileRow extends StatelessWidget {
                 Text(
                   source.relativePath,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: AppColors.of(context).textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                   maxLines: 1,
@@ -881,6 +883,7 @@ class _RecipientsPane extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final (lanLabel, lanTone) = SessionStatusUi.summarizeLan(session);
 
@@ -919,7 +922,7 @@ class _RecipientsPane extends ConsumerWidget {
                 final selected = client.clientId == selectedBrowserClientId;
                 return ListTile(
                   selected: selected,
-                  selectedTileColor: AppColors.softMint,
+                  selectedTileColor: palette.softMint,
                   leading: AppIconBadge(
                     icon: DevicePlatform.web.icon,
                     size: 36,
@@ -940,8 +943,8 @@ class _RecipientsPane extends ConsumerWidget {
                             ? Icons.check_circle_rounded
                             : Icons.radio_button_unchecked_rounded,
                         color: selected
-                            ? AppColors.primary
-                            : AppColors.textSecondary,
+                            ? palette.primary
+                            : palette.textSecondary,
                         size: 20,
                       ),
                     ],
@@ -1037,7 +1040,7 @@ class _RecipientsPane extends ConsumerWidget {
                   final selected = peer.deviceId == selectedPeerId;
                   return ListTile(
                     selected: selected,
-                    selectedTileColor: AppColors.softMint,
+                    selectedTileColor: palette.softMint,
                     leading: AppIconBadge(
                       icon: peer.platform.icon,
                       size: 36,
@@ -1046,10 +1049,10 @@ class _RecipientsPane extends ConsumerWidget {
                     title: Row(
                       children: [
                         if (peer.isFavorite) ...[
-                          const Icon(
+                          Icon(
                             Icons.star_rounded,
                             size: 15,
-                            color: AppColors.warning,
+                            color: palette.warning,
                           ),
                           const SizedBox(width: 4),
                         ],
@@ -1090,8 +1093,8 @@ class _RecipientsPane extends ConsumerWidget {
                                 : Icons.star_outline_rounded,
                             size: 18,
                             color: peer.isFavorite
-                                ? AppColors.warning
-                                : AppColors.textSecondary,
+                                ? palette.warning
+                                : palette.textSecondary,
                           ),
                         ),
                         Icon(
@@ -1099,8 +1102,8 @@ class _RecipientsPane extends ConsumerWidget {
                               ? Icons.check_circle_rounded
                               : Icons.radio_button_unchecked_rounded,
                           color: selected
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
+                              ? palette.primary
+                              : palette.textSecondary,
                           size: 20,
                         ),
                       ],

@@ -74,6 +74,7 @@ class _BrowserSharingScreenState extends ConsumerState<BrowserSharingScreen> {
     final localSession = ref.watch(localSessionProvider);
     final browserAsync = ref.watch(browserSharingStateProvider);
     final shareHelper = ref.watch(androidShareHelperProvider);
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     final interfaces = localSession.interfaces;
@@ -160,15 +161,15 @@ class _BrowserSharingScreenState extends ConsumerState<BrowserSharingScreen> {
                               color:
                                   (_selectedIp ?? interfaces.first.address) ==
                                       iface.address
-                                  ? AppColors.softMint
-                                  : AppColors.background,
+                                  ? palette.softMint
+                                  : palette.background,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color:
                                     (_selectedIp ?? interfaces.first.address) ==
                                         iface.address
-                                    ? AppColors.primary
-                                    : AppColors.border,
+                                    ? palette.primary
+                                    : palette.border,
                               ),
                             ),
                             child: Row(
@@ -183,15 +184,15 @@ class _BrowserSharingScreenState extends ConsumerState<BrowserSharingScreen> {
                                       (_selectedIp ??
                                               interfaces.first.address) ==
                                           iface.address
-                                      ? AppColors.primary
-                                      : AppColors.textSecondary,
+                                      ? palette.primary
+                                      : palette.textSecondary,
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
                                     '${iface.name} (${iface.address})',
                                     style: textTheme.bodyMedium?.copyWith(
-                                      color: AppColors.textPrimary,
+                                      color: palette.textPrimary,
                                     ),
                                   ),
                                 ),
@@ -331,6 +332,7 @@ class _SessionQrCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final mins = remaining.inMinutes.remainder(60).toString().padLeft(2, '0');
     final secs = remaining.inSeconds.remainder(60).toString().padLeft(2, '0');
@@ -344,7 +346,7 @@ class _SessionQrCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: palette.border),
             ),
             child: QrImageView(
               data: session.qrShareUrl,
@@ -363,7 +365,7 @@ class _SessionQrCard extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             'Session expires in $mins:$secs',
-            style: textTheme.titleSmall?.copyWith(color: AppColors.primary),
+            style: textTheme.titleSmall?.copyWith(color: palette.primary),
           ),
           const SizedBox(height: 4),
           Text(
@@ -394,6 +396,7 @@ class _SessionInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     return AppSurface(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -411,15 +414,13 @@ class _SessionInfoCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: AppColors.surfaceSubtle,
+              color: palette.surfaceSubtle,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: palette.border),
             ),
             child: SelectableText(
               session.baseUrl,
-              style: textTheme.titleSmall?.copyWith(
-                color: AppColors.deepForest,
-              ),
+              style: textTheme.titleSmall?.copyWith(color: palette.deepForest),
             ),
           ),
           const SizedBox(height: 12),
@@ -433,13 +434,13 @@ class _SessionInfoCard extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.softMint,
+                  color: palette.softMint,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: SelectableText(
                   session.accessCode,
                   style: textTheme.titleMedium?.copyWith(
-                    color: AppColors.deepForest,
+                    color: palette.deepForest,
                     letterSpacing: 3,
                   ),
                 ),
@@ -463,7 +464,7 @@ class _SessionInfoCard extends StatelessWidget {
                   label: const Text('Share URL'),
                 ),
               FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+                style: FilledButton.styleFrom(backgroundColor: palette.error),
                 onPressed: onStop,
                 icon: const Icon(Icons.stop_circle_outlined, size: 18),
                 label: const Text('Stop Sharing'),

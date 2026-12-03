@@ -44,7 +44,7 @@ class DeviceDetailsScreen extends ConsumerWidget {
                 peer.isFavorite
                     ? Icons.star_rounded
                     : Icons.star_outline_rounded,
-                color: peer.isFavorite ? AppColors.warning : null,
+                color: peer.isFavorite ? AppColors.of(context).warning : null,
               ),
             ),
         ],
@@ -155,13 +155,13 @@ class DeviceDetailsScreen extends ConsumerWidget {
                             width: double.infinity,
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppColors.errorSoft,
+                              color: AppColors.of(context).errorSoft,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               peer.lastError!,
                               style: textTheme.bodySmall?.copyWith(
-                                color: AppColors.error,
+                                color: AppColors.of(context).error,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -366,7 +366,7 @@ class _DetailRow extends StatelessWidget {
             textAlign: TextAlign.end,
             overflow: TextOverflow.ellipsis,
             style: textTheme.bodyMedium?.copyWith(
-              color: AppColors.textPrimary,
+              color: AppColors.of(context).textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),

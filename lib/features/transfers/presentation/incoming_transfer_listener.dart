@@ -215,6 +215,7 @@ class _IncomingOfferBodyState extends ConsumerState<_IncomingOfferBody> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final offer = widget.offer;
 
@@ -225,9 +226,9 @@ class _IncomingOfferBodyState extends ConsumerState<_IncomingOfferBody> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.surfaceSubtle,
+            color: palette.surfaceSubtle,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: palette.border),
           ),
           child: Row(
             children: [
@@ -235,13 +236,10 @@ class _IncomingOfferBodyState extends ConsumerState<_IncomingOfferBody> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: AppColors.softMint,
+                  color: palette.softMint,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: Icon(
-                  offer.senderPlatform.icon,
-                  color: AppColors.primary,
-                ),
+                child: Icon(offer.senderPlatform.icon, color: palette.primary),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -280,14 +278,14 @@ class _IncomingOfferBodyState extends ConsumerState<_IncomingOfferBody> {
                     Icon(
                       Formatters.iconForFileName(f.name),
                       size: 18,
-                      color: AppColors.textSecondary,
+                      color: palette.textSecondary,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         f.relativePath,
                         style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.textPrimary,
+                          color: palette.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -308,11 +306,9 @@ class _IncomingOfferBodyState extends ConsumerState<_IncomingOfferBody> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: _hasPermission
-                ? AppColors.background
-                : AppColors.warningSoft,
+            color: _hasPermission ? palette.background : palette.warningSoft,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: palette.border),
           ),
           child: Row(
             children: [
@@ -321,7 +317,7 @@ class _IncomingOfferBodyState extends ConsumerState<_IncomingOfferBody> {
                     ? Icons.folder_outlined
                     : Icons.folder_off_outlined,
                 size: 18,
-                color: _hasPermission ? AppColors.primary : AppColors.warning,
+                color: _hasPermission ? palette.primary : palette.warning,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -332,7 +328,7 @@ class _IncomingOfferBodyState extends ConsumerState<_IncomingOfferBody> {
                     Text(
                       _destLabel,
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: palette.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                       maxLines: 1,
@@ -353,7 +349,7 @@ class _IncomingOfferBodyState extends ConsumerState<_IncomingOfferBody> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.warningSoft,
+              color: palette.warningSoft,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
@@ -362,7 +358,7 @@ class _IncomingOfferBodyState extends ConsumerState<_IncomingOfferBody> {
                 Text(
                   '${offer.conflictingPaths.length} file(s) already exist in the destination folder.',
                   style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: palette.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

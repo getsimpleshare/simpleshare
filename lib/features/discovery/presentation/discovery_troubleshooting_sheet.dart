@@ -66,10 +66,14 @@ Future<void> showDiscoveryTroubleshootingDialog(BuildContext context) {
                       width: 34,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: AppColors.softMint,
+                        color: AppColors.of(ctx).softMint,
                         borderRadius: BorderRadius.circular(9),
                       ),
-                      child: Icon(item.$1, size: 18, color: AppColors.primary),
+                      child: Icon(
+                        item.$1,
+                        size: 18,
+                        color: AppColors.of(ctx).primary,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

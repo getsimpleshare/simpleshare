@@ -208,29 +208,30 @@ class _ScanningStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final primary = session.primaryInterface;
 
     return AppSurface(
-      color: AppColors.softMint,
-      borderColor: AppColors.borderStrong,
+      color: palette.softMint,
+      borderColor: palette.borderStrong,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
         children: [
           if (session.isDiscoveryRunning && primary != null)
-            const SizedBox(
+            SizedBox(
               width: 15,
               height: 15,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.primary,
+                color: palette.primary,
               ),
             )
           else
             Icon(
               primary != null ? Icons.lan_outlined : Icons.wifi_off_rounded,
               size: 17,
-              color: primary != null ? AppColors.primary : AppColors.warning,
+              color: primary != null ? palette.primary : palette.warning,
             ),
           const SizedBox(width: 10),
           Expanded(
@@ -239,7 +240,7 @@ class _ScanningStrip extends StatelessWidget {
                   ? 'Active interface: ${primary.name} (${primary.address})'
                   : 'No active local IPv4 interface detected.',
               style: textTheme.bodySmall?.copyWith(
-                color: AppColors.deepForest,
+                color: palette.deepForest,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -293,7 +294,9 @@ class _NearbyPeerRow extends StatelessWidget {
           if (peer.lastError != null && peer.status == ConnectionStatus.failed)
             Text(
               peer.lastError!,
-              style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.of(context).error,
+              ),
             ),
         ],
       ),

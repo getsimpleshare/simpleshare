@@ -207,6 +207,7 @@ class _QrDisplayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final minutes = remaining.inMinutes
         .remainder(60)
@@ -233,7 +234,7 @@ class _QrDisplayCard extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isExpired ? AppColors.error : AppColors.border,
+                  color: isExpired ? palette.error : palette.border,
                   width: 1.5,
                 ),
               ),
@@ -258,7 +259,7 @@ class _QrDisplayCard extends StatelessWidget {
           Text(
             isExpired ? 'QR code expired' : 'Expires in $minutes:$seconds',
             style: textTheme.titleSmall?.copyWith(
-              color: isExpired ? AppColors.error : AppColors.primary,
+              color: isExpired ? palette.error : palette.primary,
             ),
           ),
           const SizedBox(height: 4),
@@ -300,6 +301,7 @@ class _QrSessionControlsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     return AppSurface(
@@ -329,13 +331,13 @@ class _QrSessionControlsCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: iface.address == selectedIp
-                        ? AppColors.softMint
-                        : AppColors.background,
+                        ? palette.softMint
+                        : palette.background,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: iface.address == selectedIp
-                          ? AppColors.primary
-                          : AppColors.border,
+                          ? palette.primary
+                          : palette.border,
                     ),
                   ),
                   child: Row(
@@ -346,15 +348,15 @@ class _QrSessionControlsCard extends StatelessWidget {
                             : Icons.radio_button_off,
                         size: 18,
                         color: iface.address == selectedIp
-                            ? AppColors.primary
-                            : AppColors.textSecondary,
+                            ? palette.primary
+                            : palette.textSecondary,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           '${iface.name} • ${iface.address}:$port',
                           style: textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textPrimary,
+                            color: palette.textPrimary,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -402,7 +404,7 @@ class _QrSessionControlsCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.surfaceSubtle,
+                color: palette.surfaceSubtle,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(

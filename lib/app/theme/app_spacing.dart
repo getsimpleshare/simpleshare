@@ -20,7 +20,12 @@ class AppSpacing {
   static const double desktopBreakpoint = 760;
 
   static EdgeInsets pagePadding(double availableWidth) {
-    final isWide = availableWidth >= desktopBreakpoint;
-    return EdgeInsets.symmetric(horizontal: isWide ? xl : md, vertical: md);
+    if (availableWidth < 400) {
+      return const EdgeInsets.symmetric(horizontal: sm, vertical: sm);
+    }
+    if (availableWidth >= desktopBreakpoint) {
+      return const EdgeInsets.symmetric(horizontal: xl, vertical: md);
+    }
+    return const EdgeInsets.symmetric(horizontal: md, vertical: md);
   }
 }

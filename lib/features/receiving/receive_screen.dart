@@ -24,6 +24,7 @@ class ReceiveScreen extends ConsumerWidget {
     final identity = ref.watch(deviceIdentityProvider).asData?.value;
     final transferState = ref.watch(transferManagerStateProvider).asData?.value;
     final destInfoAsync = ref.watch(destinationInfoProvider);
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     final receivingEnabled = transferState?.receivingEnabled ?? true;
@@ -71,7 +72,7 @@ class ReceiveScreen extends ConsumerWidget {
                         : 'Incoming offers are currently paused.',
                     style: textTheme.bodySmall,
                   ),
-                  activeThumbColor: AppColors.primary,
+                  activeThumbColor: palette.primary,
                   value: receivingEnabled,
                   onChanged: (value) {
                     ref
@@ -98,11 +99,11 @@ class ReceiveScreen extends ConsumerWidget {
                           size: 36,
                           iconSize: 18,
                           backgroundColor: dest.isValid
-                              ? AppColors.softMint
-                              : AppColors.warningSoft,
+                              ? palette.softMint
+                              : palette.warningSoft,
                           iconColor: dest.isValid
-                              ? AppColors.primary
-                              : AppColors.warning,
+                              ? palette.primary
+                              : palette.warning,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -167,7 +168,7 @@ class ReceiveScreen extends ConsumerWidget {
                     trailing: Text(
                       '${item.percentage}%',
                       style: textTheme.labelMedium?.copyWith(
-                        color: AppColors.primary,
+                        color: palette.primary,
                       ),
                     ),
                     onTap: () {
@@ -202,13 +203,13 @@ class ReceiveScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.warningSoft,
+                      color: palette.warningSoft,
                       borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                     ),
                     child: Text(
                       'No active Wi-Fi, hotspot, or USB tethering IPv4 address detected. Connect to a local network so peers can reach this device.',
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: palette.textPrimary,
                       ),
                     ),
                   )
@@ -221,14 +222,14 @@ class ReceiveScreen extends ConsumerWidget {
                           Icon(
                             iface.kind.icon,
                             size: 16,
-                            color: AppColors.primary,
+                            color: palette.primary,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               '${iface.name} • http://${iface.address}:${session.httpPort ?? NetworkConstants.preferredHttpPort}',
                               style: textTheme.bodySmall?.copyWith(
-                                color: AppColors.textPrimary,
+                                color: palette.textPrimary,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),

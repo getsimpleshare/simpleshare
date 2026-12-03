@@ -90,6 +90,7 @@ class _LiveProgressSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final manager = ref.read(transferManagerProvider);
     final current = session.currentFile;
@@ -138,7 +139,7 @@ class _LiveProgressSection extends ConsumerWidget {
               Text(
                 '${session.percentage}%',
                 style: textTheme.headlineSmall?.copyWith(
-                  color: AppColors.primary,
+                  color: palette.primary,
                   fontSize: 28,
                 ),
               ),
@@ -146,7 +147,7 @@ class _LiveProgressSection extends ConsumerWidget {
               Text(
                 '${Formatters.formatBytes(session.bytesTransferred)} / ${Formatters.formatBytes(session.totalBytes)}',
                 style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: palette.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -162,8 +163,8 @@ class _LiveProgressSection extends ConsumerWidget {
                       session.status == TransferSessionStatus.awaitingApproval
                   ? null
                   : session.progressFraction,
-              backgroundColor: AppColors.softMint,
-              color: AppColors.primary,
+              backgroundColor: palette.softMint,
+              color: palette.primary,
             ),
           ),
           const SizedBox(height: 16),
@@ -215,7 +216,7 @@ class _LiveProgressSection extends ConsumerWidget {
             Text(
               'Current file: ${current.name}',
               style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textPrimary,
+                color: palette.textPrimary,
                 fontWeight: FontWeight.w500,
               ),
               maxLines: 1,
@@ -227,8 +228,8 @@ class _LiveProgressSection extends ConsumerWidget {
               child: LinearProgressIndicator(
                 minHeight: 5,
                 value: current.progressFraction,
-                backgroundColor: AppColors.border,
-                color: AppColors.emerald,
+                backgroundColor: palette.border,
+                color: palette.emerald,
               ),
             ),
           ],
@@ -270,6 +271,7 @@ class _CompletionSummarySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final isSuccess = session.status == TransferSessionStatus.completed;
     final isPartial =
@@ -279,32 +281,32 @@ class _CompletionSummarySection extends ConsumerWidget {
     final (icon, color, bg, heading) = switch (session.status) {
       TransferSessionStatus.completed => (
         Icons.check_circle_rounded,
-        AppColors.success,
-        AppColors.successSoft,
+        palette.success,
+        palette.successSoft,
         isOutgoing ? 'Files Sent Successfully' : 'Files Received Successfully',
       ),
       TransferSessionStatus.partiallyCompleted => (
         Icons.warning_amber_rounded,
-        AppColors.warning,
-        AppColors.warningSoft,
+        palette.warning,
+        palette.warningSoft,
         'Transfer Partially Completed',
       ),
       TransferSessionStatus.cancelled => (
         Icons.cancel_outlined,
-        AppColors.textSecondary,
-        AppColors.surfaceSubtle,
+        palette.textSecondary,
+        palette.surfaceSubtle,
         'Transfer Cancelled',
       ),
       TransferSessionStatus.declined => (
         Icons.block_rounded,
-        AppColors.error,
-        AppColors.errorSoft,
+        palette.error,
+        palette.errorSoft,
         'Transfer Declined',
       ),
       _ => (
         Icons.error_outline_rounded,
-        AppColors.error,
-        AppColors.errorSoft,
+        palette.error,
+        palette.errorSoft,
         'Transfer Failed',
       ),
     };
@@ -444,26 +446,24 @@ class _TransferFileRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final (statusColor, statusIcon) = switch (file.status) {
       TransferFileStatus.completed => (
-        AppColors.success,
+        palette.success,
         Icons.check_circle_outline,
       ),
-      TransferFileStatus.failed => (AppColors.error, Icons.error_outline),
+      TransferFileStatus.failed => (palette.error, Icons.error_outline),
       TransferFileStatus.cancelled => (
-        AppColors.textSecondary,
+        palette.textSecondary,
         Icons.cancel_outlined,
       ),
       TransferFileStatus.verifying => (
-        AppColors.primary,
+        palette.primary,
         Icons.verified_user_outlined,
       ),
-      TransferFileStatus.transferring => (
-        AppColors.primary,
-        Icons.sync_rounded,
-      ),
-      _ => (AppColors.textSecondary, Icons.schedule_rounded),
+      TransferFileStatus.transferring => (palette.primary, Icons.sync_rounded),
+      _ => (palette.textSecondary, Icons.schedule_rounded),
     };
 
     return Padding(
@@ -473,7 +473,7 @@ class _TransferFileRow extends StatelessWidget {
           Icon(
             Formatters.iconForFileName(file.name),
             size: 20,
-            color: AppColors.textSecondary,
+            color: palette.textSecondary,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -483,7 +483,7 @@ class _TransferFileRow extends StatelessWidget {
                 Text(
                   file.relativePath,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: palette.textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                   maxLines: 1,
@@ -496,8 +496,8 @@ class _TransferFileRow extends StatelessWidget {
                       : '${Formatters.formatBytes(file.bytesTransferred)} / ${Formatters.formatBytes(file.totalBytes)} • ${file.status.label}',
                   style: textTheme.bodySmall?.copyWith(
                     color: file.errorMessage != null
-                        ? AppColors.error
-                        : AppColors.textSecondary,
+                        ? palette.error
+                        : palette.textSecondary,
                   ),
                 ),
               ],
@@ -524,6 +524,7 @@ class _MetricChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -532,7 +533,7 @@ class _MetricChip extends StatelessWidget {
         Text(
           value,
           style: textTheme.titleSmall?.copyWith(
-            color: isError ? AppColors.error : AppColors.textPrimary,
+            color: isError ? palette.error : palette.textPrimary,
           ),
         ),
       ],
@@ -559,7 +560,7 @@ class _SummaryRow extends StatelessWidget {
             textAlign: TextAlign.end,
             overflow: TextOverflow.ellipsis,
             style: textTheme.bodyMedium?.copyWith(
-              color: AppColors.textPrimary,
+              color: AppColors.of(context).textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),

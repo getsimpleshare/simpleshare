@@ -12,6 +12,7 @@ class TransferSettings {
     this.notificationsEnabled = true,
     this.browserSessionMinutes = 30,
     this.localeCode = 'system',
+    this.themeMode = 'system',
     this.windowsStartOnLogin = false,
   });
 
@@ -23,6 +24,9 @@ class TransferSettings {
 
   /// `'system'`, `'en'`, or `'hi'`.
   final String localeCode;
+
+  /// `'system'`, `'light'`, or `'dark'`.
+  final String themeMode;
   final bool windowsStartOnLogin;
 
   Duration get browserSessionTtl => Duration(minutes: browserSessionMinutes);
@@ -34,6 +38,7 @@ class TransferSettings {
     bool? notificationsEnabled,
     int? browserSessionMinutes,
     String? localeCode,
+    String? themeMode,
     bool? windowsStartOnLogin,
   }) {
     return TransferSettings(
@@ -45,6 +50,7 @@ class TransferSettings {
       browserSessionMinutes:
           browserSessionMinutes ?? this.browserSessionMinutes,
       localeCode: localeCode ?? this.localeCode,
+      themeMode: themeMode ?? this.themeMode,
       windowsStartOnLogin: windowsStartOnLogin ?? this.windowsStartOnLogin,
     );
   }
@@ -63,6 +69,7 @@ class TransferSettingsRepository {
   static const String _browserTtlKey =
       'simpleshare.settings.browser_session_minutes';
   static const String _localeKey = 'simpleshare.settings.locale_code';
+  static const String _themeModeKey = 'simpleshare.settings.theme_mode';
   static const String _windowsStartupKey =
       'simpleshare.settings.windows_start_on_login';
 
@@ -88,6 +95,11 @@ class TransferSettingsRepository {
       'en' || 'hi' || 'system' => rawLocale,
       _ => 'system',
     };
+    final rawTheme = _preferences.getString(_themeModeKey) ?? 'system';
+    final themeMode = switch (rawTheme) {
+      'light' || 'dark' || 'system' => rawTheme,
+      _ => 'system',
+    };
     final startup = _preferences.getBool(_windowsStartupKey) ?? false;
 
     return TransferSettings(
@@ -97,6 +109,7 @@ class TransferSettingsRepository {
       notificationsEnabled: notifications,
       browserSessionMinutes: ttlMin,
       localeCode: locale,
+      themeMode: themeMode,
       windowsStartOnLogin: startup,
     );
   }
@@ -114,6 +127,7 @@ class TransferSettingsRepository {
     );
     await _preferences.setInt(_browserTtlKey, settings.browserSessionMinutes);
     await _preferences.setString(_localeKey, settings.localeCode);
+    await _preferences.setString(_themeModeKey, settings.themeMode);
     await _preferences.setBool(
       _windowsStartupKey,
       settings.windowsStartOnLogin,

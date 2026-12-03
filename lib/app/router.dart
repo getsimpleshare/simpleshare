@@ -78,6 +78,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final palette = AppColors.of(context);
     final pages = <Widget>[
       HomeScreen(onNavigate: _selectDestination),
       const SendScreen(),
@@ -117,53 +118,78 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final useRail =
-                      constraints.maxWidth >= AppSpacing.desktopBreakpoint;
+                      constraints.maxWidth >= AppSpacing.desktopBreakpoint &&
+                      constraints.maxHeight >= 460;
+                  final compactBottomBar = constraints.maxHeight < 520;
 
                   return Scaffold(
                     body: SafeArea(
                       child: Row(
                         children: [
                           if (useRail) ...[
-                            NavigationRail(
-                              selectedIndex: _current.index,
-                              onDestinationSelected: (index) =>
-                                  _selectDestination(
-                                    AppDestination.values[index],
-                                  ),
-                              labelType: NavigationRailLabelType.all,
-                              leading: const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 12),
-                                child: BrandLogo(size: 34, borderRadius: 9),
-                              ),
-                              destinations: [
-                                for (final dest in AppDestination.values)
-                                  NavigationRailDestination(
-                                    icon: Icon(dest.icon),
-                                    selectedIcon: Icon(dest.selectedIcon),
-                                    label: Text(dest.localizedLabel(l10n)),
-                                  ),
-                              ],
-                              trailing: Expanded(
-                                child: Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(bottom: 12),
-                                    child: IconButton(
-                                      tooltip: 'Settings (Ctrl+,)',
-                                      onPressed: () => _openSettings(context),
-                                      icon: const Icon(
-                                        Icons.settings_outlined,
-                                        size: 21,
+                            LayoutBuilder(
+                              builder: (context, railConstraints) =>
+                                  SingleChildScrollView(
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight: railConstraints.maxHeight,
+                                      ),
+                                      child: IntrinsicHeight(
+                                        child: NavigationRail(
+                                          selectedIndex: _current.index,
+                                          onDestinationSelected: (index) =>
+                                              _selectDestination(
+                                                AppDestination.values[index],
+                                              ),
+                                          labelType:
+                                              NavigationRailLabelType.all,
+                                          leading: const Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              vertical: 12,
+                                            ),
+                                            child: BrandLogo(
+                                              size: 34,
+                                              borderRadius: 9,
+                                            ),
+                                          ),
+                                          destinations: [
+                                            for (final dest
+                                                in AppDestination.values)
+                                              NavigationRailDestination(
+                                                icon: Icon(dest.icon),
+                                                selectedIcon: Icon(
+                                                  dest.selectedIcon,
+                                                ),
+                                                label: Text(
+                                                  dest.localizedLabel(l10n),
+                                                ),
+                                              ),
+                                          ],
+                                          trailing: Expanded(
+                                            child: Align(
+                                              alignment: Alignment.bottomCenter,
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 12,
+                                                ),
+                                                child: IconButton(
+                                                  tooltip: 'Settings (Ctrl+,)',
+                                                  onPressed: () =>
+                                                      _openSettings(context),
+                                                  icon: const Icon(
+                                                    Icons.settings_outlined,
+                                                    size: 21,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ),
                             ),
-                            const VerticalDivider(
-                              width: 1,
-                              color: AppColors.border,
-                            ),
+                            VerticalDivider(width: 1, color: palette.border),
                           ],
                           Expanded(
                             child: IndexedStack(
@@ -177,14 +203,14 @@ class _AppShellState extends ConsumerState<AppShell> {
                     bottomNavigationBar: useRail
                         ? null
                         : Container(
-                            decoration: const BoxDecoration(
-                              color: AppColors.surface,
+                            decoration: BoxDecoration(
+                              color: palette.surface,
                               border: Border(
-                                top: BorderSide(color: AppColors.border),
+                                top: BorderSide(color: palette.border),
                               ),
                             ),
                             child: NavigationBar(
-                              height: 64,
+                              height: compactBottomBar ? 56 : 64,
                               selectedIndex: _current.index,
                               onDestinationSelected: (index) =>
                                   _selectDestination(

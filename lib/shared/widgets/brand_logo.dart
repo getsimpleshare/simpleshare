@@ -15,7 +15,8 @@ class BrandLogo extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
+      isAntiAlias: true,
+      filterQuality: FilterQuality.high,
     );
   }
 }

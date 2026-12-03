@@ -67,6 +67,10 @@ class AppLocalizations {
   String get languageSystem => _pick('System Default', 'सिस्टम डिफ़ॉल्ट');
   String get languageEnglish => _pick('English', 'English (अंग्रेज़ी)');
   String get languageHindi => _pick('हिन्दी', 'हिन्दी (Hindi)');
+  String get themeSetting => _pick('Appearance', 'थीम');
+  String get themeSystem => _pick('System Default', 'सिस्टम डिफ़ॉल्ट');
+  String get themeLight => _pick('Light', 'लाइट');
+  String get themeDark => _pick('Dark', 'डार्क');
 
   String get notificationIncomingTransfer =>
       _pick('Incoming transfer request', 'आने वाले स्थानांतरण का अनुरोध');

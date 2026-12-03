@@ -119,16 +119,26 @@ class _SimpleShareAppState extends ConsumerState<SimpleShareApp> {
     final localeCode = ref.watch(
       transferSettingsProvider.select((s) => s.localeCode),
     );
+    final themeSetting = ref.watch(
+      transferSettingsProvider.select((s) => s.themeMode),
+    );
     final Locale? resolvedLocale = switch (localeCode) {
       'en' => const Locale('en'),
       'hi' => const Locale('hi'),
       _ => null,
+    };
+    final ThemeMode resolvedThemeMode = switch (themeSetting) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
     };
 
     return MaterialApp(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: resolvedThemeMode,
       locale: resolvedLocale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const <LocalizationsDelegate<dynamic>>[

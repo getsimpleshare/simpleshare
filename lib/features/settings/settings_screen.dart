@@ -30,6 +30,7 @@ class SettingsScreen extends ConsumerWidget {
     final transferState = ref.watch(transferManagerStateProvider).asData?.value;
     final connectionState = ref.watch(connectionStateProvider).asData?.value;
     final destAsync = ref.watch(destinationInfoProvider);
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
 
@@ -183,9 +184,7 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 6),
                   Text(
                     session.errorMessage!,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.error,
-                    ),
+                    style: textTheme.bodySmall?.copyWith(color: palette.error),
                   ),
                 ],
                 const SizedBox(height: 10),
@@ -204,7 +203,7 @@ class SettingsScreen extends ConsumerWidget {
                           Icon(
                             iface.kind.icon,
                             size: 16,
-                            color: AppColors.primary,
+                            color: palette.primary,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -216,7 +215,7 @@ class SettingsScreen extends ConsumerWidget {
                           Text(
                             iface.address,
                             style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.textPrimary,
+                              color: palette.textPrimary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -296,74 +295,90 @@ class SettingsScreen extends ConsumerWidget {
                   },
                 ),
                 const Divider(),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Maximum Simultaneous Transfers'),
-                  trailing: DropdownButton<int>(
-                    value: settings.maxConcurrentFiles,
-                    items: const [
-                      DropdownMenuItem(value: 2, child: Text('2')),
-                      DropdownMenuItem(value: 4, child: Text('4 (Default)')),
-                      DropdownMenuItem(value: 6, child: Text('6')),
-                    ],
-                    onChanged: (val) {
-                      if (val == null) return;
-                      ref
-                          .read(transferSettingsProvider.notifier)
-                          .updateSettings(
-                            settings.copyWith(maxConcurrentFiles: val),
-                          );
-                    },
-                  ),
+                _PreferenceSelectTile<int>(
+                  title: 'Maximum Simultaneous Transfers',
+                  value: settings.maxConcurrentFiles,
+                  items: const [
+                    DropdownMenuItem(value: 2, child: Text('2')),
+                    DropdownMenuItem(value: 4, child: Text('4 (Default)')),
+                    DropdownMenuItem(value: 6, child: Text('6')),
+                  ],
+                  onChanged: (val) {
+                    if (val == null) return;
+                    ref
+                        .read(transferSettingsProvider.notifier)
+                        .updateSettings(
+                          settings.copyWith(maxConcurrentFiles: val),
+                        );
+                  },
                 ),
                 const Divider(),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Browser Session Expiration'),
-                  trailing: DropdownButton<int>(
-                    value: settings.browserSessionMinutes,
-                    items: const [
-                      DropdownMenuItem(value: 15, child: Text('15 minutes')),
-                      DropdownMenuItem(value: 30, child: Text('30 minutes')),
-                      DropdownMenuItem(value: 60, child: Text('60 minutes')),
-                    ],
-                    onChanged: (val) {
-                      if (val == null) return;
-                      ref
-                          .read(transferSettingsProvider.notifier)
-                          .updateSettings(
-                            settings.copyWith(browserSessionMinutes: val),
-                          );
-                    },
-                  ),
+                _PreferenceSelectTile<int>(
+                  title: 'Browser Session Expiration',
+                  value: settings.browserSessionMinutes,
+                  items: const [
+                    DropdownMenuItem(value: 15, child: Text('15 minutes')),
+                    DropdownMenuItem(value: 30, child: Text('30 minutes')),
+                    DropdownMenuItem(value: 60, child: Text('60 minutes')),
+                  ],
+                  onChanged: (val) {
+                    if (val == null) return;
+                    ref
+                        .read(transferSettingsProvider.notifier)
+                        .updateSettings(
+                          settings.copyWith(browserSessionMinutes: val),
+                        );
+                  },
                 ),
                 const Divider(),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.languageSetting),
-                  trailing: DropdownButton<String>(
-                    value: settings.localeCode,
-                    items: [
-                      DropdownMenuItem(
-                        value: 'system',
-                        child: Text(l10n.languageSystem),
-                      ),
-                      DropdownMenuItem(
-                        value: 'en',
-                        child: Text(l10n.languageEnglish),
-                      ),
-                      DropdownMenuItem(
-                        value: 'hi',
-                        child: Text(l10n.languageHindi),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      if (val == null) return;
-                      ref
-                          .read(transferSettingsProvider.notifier)
-                          .updateSettings(settings.copyWith(localeCode: val));
-                    },
-                  ),
+                _PreferenceSelectTile<String>(
+                  title: l10n.themeSetting,
+                  value: settings.themeMode,
+                  items: [
+                    DropdownMenuItem(
+                      value: 'system',
+                      child: Text(l10n.themeSystem),
+                    ),
+                    DropdownMenuItem(
+                      value: 'light',
+                      child: Text(l10n.themeLight),
+                    ),
+                    DropdownMenuItem(
+                      value: 'dark',
+                      child: Text(l10n.themeDark),
+                    ),
+                  ],
+                  onChanged: (val) {
+                    if (val == null) return;
+                    ref
+                        .read(transferSettingsProvider.notifier)
+                        .updateSettings(settings.copyWith(themeMode: val));
+                  },
+                ),
+                const Divider(),
+                _PreferenceSelectTile<String>(
+                  title: l10n.languageSetting,
+                  value: settings.localeCode,
+                  items: [
+                    DropdownMenuItem(
+                      value: 'system',
+                      child: Text(l10n.languageSystem),
+                    ),
+                    DropdownMenuItem(
+                      value: 'en',
+                      child: Text(l10n.languageEnglish),
+                    ),
+                    DropdownMenuItem(
+                      value: 'hi',
+                      child: Text(l10n.languageHindi),
+                    ),
+                  ],
+                  onChanged: (val) {
+                    if (val == null) return;
+                    ref
+                        .read(transferSettingsProvider.notifier)
+                        .updateSettings(settings.copyWith(localeCode: val));
+                  },
                 ),
                 if (platformInfo.isWindows) ...[
                   const Divider(),
@@ -480,6 +495,60 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+class _PreferenceSelectTile<T> extends StatelessWidget {
+  const _PreferenceSelectTile({
+    required this.title,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
+
+  final String title;
+  final T value;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dropdown = DropdownButton<T>(
+          value: value,
+          isDense: true,
+          items: items,
+          onChanged: onChanged,
+        );
+
+        if (constraints.maxWidth < 340) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: textTheme.bodyLarge),
+                const SizedBox(height: 6),
+                dropdown,
+              ],
+            ),
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Expanded(child: Text(title, style: textTheme.bodyLarge)),
+              const SizedBox(width: 12),
+              dropdown,
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _InfoRow extends StatelessWidget {
   const _InfoRow({required this.label, required this.value});
 
@@ -488,18 +557,32 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: textTheme.bodySmall),
-          const Spacer(),
-          Text(
-            value,
-            style: textTheme.bodySmall?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              label,
+              style: textTheme.bodySmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                color: palette.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

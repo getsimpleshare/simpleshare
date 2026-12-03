@@ -153,12 +153,12 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                         width: 54,
                         height: 54,
                         decoration: BoxDecoration(
-                          color: AppColors.softMint,
+                          color: AppColors.of(context).softMint,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.qr_code_scanner_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                           size: 28,
                         ),
                       ),
@@ -225,15 +225,15 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                             error.errorCode ==
                             MobileScannerErrorCode.permissionDenied;
                         return Container(
-                          color: AppColors.surfaceSubtle,
+                          color: AppColors.of(context).surfaceSubtle,
                           padding: const EdgeInsets.all(24),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.no_photography_outlined,
                                 size: 42,
-                                color: AppColors.error,
+                                color: AppColors.of(context).error,
                               ),
                               const SizedBox(height: 14),
                               Text(
@@ -286,7 +286,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: AppColors.emerald,
+                              color: AppColors.of(context).emerald,
                               width: 3,
                             ),
                           ),
@@ -302,8 +302,8 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             child: Card(
               color: _feedbackIsError
-                  ? AppColors.errorSoft
-                  : AppColors.softMint,
+                  ? AppColors.of(context).errorSoft
+                  : AppColors.of(context).softMint,
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Row(
@@ -313,8 +313,8 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                           ? Icons.error_outline_rounded
                           : Icons.qr_code_rounded,
                       color: _feedbackIsError
-                          ? AppColors.error
-                          : AppColors.primary,
+                          ? AppColors.of(context).error
+                          : AppColors.of(context).primary,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -323,8 +323,8 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                             'Point your camera at a SimpleShare QR code on another Android or Windows device.',
                         style: textTheme.bodyMedium?.copyWith(
                           color: _feedbackIsError
-                              ? AppColors.error
-                              : AppColors.deepForest,
+                              ? AppColors.of(context).error
+                              : AppColors.of(context).deepForest,
                         ),
                       ),
                     ),

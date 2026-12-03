@@ -253,7 +253,7 @@ class _HistoryRow extends StatelessWidget {
           Icon(
             entry.peerPlatform.icon,
             size: 14,
-            color: AppColors.textSecondary,
+            color: AppColors.of(context).textSecondary,
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -277,7 +277,9 @@ class _HistoryRow extends StatelessWidget {
           if (entry.failureReason != null)
             Text(
               entry.failureReason!,
-              style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.of(context).error,
+              ),
             ),
         ],
       ),

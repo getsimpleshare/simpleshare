@@ -45,7 +45,7 @@ class HomeScreen extends ConsumerWidget {
           ref.read(localSessionProvider.notifier).refreshNetworkAndAnnounce(),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 700;
+          final isWide = constraints.maxWidth >= 640;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -218,10 +218,11 @@ class _ActiveTransferStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final isOut = session.direction == TransferDirection.outgoing;
     return Material(
-      color: AppColors.softMint,
+      color: palette.softMint,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -236,16 +237,12 @@ class _ActiveTransferStrip extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: AppColors.borderStrong),
+            border: Border.all(color: palette.borderStrong),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Row(
             children: [
-              const Icon(
-                Icons.swap_horiz_rounded,
-                color: AppColors.primary,
-                size: 20,
-              ),
+              Icon(Icons.swap_horiz_rounded, color: palette.primary, size: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -254,7 +251,7 @@ class _ActiveTransferStrip extends StatelessWidget {
                     Text(
                       '${isOut ? "Sending to" : "Receiving from"} ${session.peerDeviceName}',
                       style: textTheme.titleSmall?.copyWith(
-                        color: AppColors.deepForest,
+                        color: palette.deepForest,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -266,10 +263,10 @@ class _ActiveTransferStrip extends StatelessWidget {
                   ],
                 ),
               ),
-              const Text(
+              Text(
                 'View',
                 style: TextStyle(
-                  color: AppColors.primary,
+                  color: palette.primary,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -348,16 +345,17 @@ class _QuickActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = isPrimary ? AppColors.primary : AppColors.surface;
-    final borderColor = isPrimary ? AppColors.primary : AppColors.borderStrong;
+    final palette = AppColors.of(context);
+    final bg = isPrimary ? palette.primaryFill : palette.surface;
+    final borderColor = isPrimary ? palette.primaryFill : palette.borderStrong;
     final iconBg = isPrimary
         ? Colors.white.withValues(alpha: 0.16)
-        : AppColors.softMint;
-    final fg = isPrimary ? Colors.white : AppColors.textPrimary;
-    final iconFg = isPrimary ? Colors.white : AppColors.primary;
+        : palette.softMint;
+    final fg = isPrimary ? Colors.white : palette.textPrimary;
+    final iconFg = isPrimary ? Colors.white : palette.primary;
     final subFg = isPrimary
         ? Colors.white.withValues(alpha: 0.85)
-        : AppColors.textSecondary;
+        : palette.textSecondary;
 
     return Material(
       color: bg,
@@ -425,9 +423,10 @@ class _BrowserSharingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     return Material(
-      color: AppColors.surface,
+      color: palette.surface,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -435,7 +434,7 @@ class _BrowserSharingTile extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: palette.border),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Row(
@@ -463,15 +462,13 @@ class _BrowserSharingTile extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 'Open',
-                style: textTheme.labelMedium?.copyWith(
-                  color: AppColors.primary,
-                ),
+                style: textTheme.labelMedium?.copyWith(color: palette.primary),
               ),
               const SizedBox(width: 2),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                color: AppColors.primary,
+                color: palette.primary,
               ),
             ],
           ),
@@ -489,6 +486,7 @@ class _ThisDeviceCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     return AppSurface(
@@ -555,7 +553,7 @@ class _ThisDeviceCard extends ConsumerWidget {
                   Icon(
                     primary?.kind.icon ?? Icons.lan_outlined,
                     size: 15,
-                    color: AppColors.textSecondary,
+                    color: palette.textSecondary,
                   ),
                   const SizedBox(width: 6),
                   Flexible(
@@ -572,7 +570,7 @@ class _ThisDeviceCard extends ConsumerWidget {
                       textAlign: TextAlign.end,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: palette.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -664,8 +662,8 @@ class _NearbyDevicesList extends StatelessWidget {
                       height: 6,
                       decoration: BoxDecoration(
                         color: peer.isNearby
-                            ? AppColors.success
-                            : AppColors.textSecondary,
+                            ? AppColors.of(context).success
+                            : AppColors.of(context).textSecondary,
                         shape: BoxShape.circle,
                       ),
                     ),

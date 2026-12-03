@@ -61,7 +61,10 @@ class _IncomingTextListenerState extends ConsumerState<IncomingTextListener> {
                 children: [
                   Row(
                     children: [
-                      Icon(offer.senderPlatform.icon, color: AppColors.primary),
+                      Icon(
+                        offer.senderPlatform.icon,
+                        color: AppColors.of(ctx).primary,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -76,23 +79,23 @@ class _IncomingTextListenerState extends ConsumerState<IncomingTextListener> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppColors.softMint,
+                        color: AppColors.of(ctx).softMint,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: AppColors.of(ctx).border),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.link_rounded,
                             size: 18,
-                            color: AppColors.primary,
+                            color: AppColors.of(ctx).primary,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Link target (${urlPreview.scheme}): ${urlPreview.displayHost} — inspect before opening',
                               style: textTheme.bodySmall?.copyWith(
-                                color: AppColors.deepForest,
+                                color: AppColors.of(ctx).deepForest,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -106,15 +109,15 @@ class _IncomingTextListenerState extends ConsumerState<IncomingTextListener> {
                     constraints: const BoxConstraints(maxHeight: 200),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceSubtle,
+                      color: AppColors.of(ctx).surfaceSubtle,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: AppColors.of(ctx).border),
                     ),
                     child: SingleChildScrollView(
                       child: SelectableText(
                         offer.content,
                         style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textPrimary,
+                          color: AppColors.of(ctx).textPrimary,
                         ),
                       ),
                     ),
