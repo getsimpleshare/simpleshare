@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { RoutePath, SiteLayout } from './layouts/SiteLayout';
 import { About } from './pages/About';
 import { Home } from './pages/Home';
@@ -99,11 +101,15 @@ export const App: React.FC = () => {
   }, [path]);
 
   return (
-    <SiteLayout currentPath={path} onNavigate={navigate}>
-      {path === '/' && <Home />}
-      {path === '/about' && <About />}
-      {path === '/privacy' && <PrivacyPolicy />}
-      {path === '/terms' && <Terms />}
-    </SiteLayout>
+    <>
+      <SiteLayout currentPath={path} onNavigate={navigate}>
+        {path === '/' && <Home />}
+        {path === '/about' && <About />}
+        {path === '/privacy' && <PrivacyPolicy />}
+        {path === '/terms' && <Terms />}
+      </SiteLayout>
+      <Analytics />
+      <SpeedInsights />
+    </>
   );
 };

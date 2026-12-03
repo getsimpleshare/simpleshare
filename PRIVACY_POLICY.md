@@ -56,12 +56,12 @@ SimpleShare inspects active local network adapters (local IPv4, subnet mask, ada
 When visiting the public promotional website (`website/`), the configured static hosting provider may record standard HTTP request logs (IP address, timestamp, requested path, user agent, referrer) needed for hosting delivery and abuse prevention.
 
 ## 14. Cookies and Analytics
-The promotional website (`website/`) embeds zero advertising cookies, analytics scripts, or telemetry beacons. Neither does the SimpleShare app. If your chosen hosting CDN injects strictly operational security cookies, refer to that host’s policy.
+No analytics SDKs, advertising trackers, or marketing cookies are embedded in the SimpleShare native application or local SimpleShare Web tool. On the public promotional website (`website/`), **Vercel Web Analytics** and **Vercel Speed Insights** measure aggregate, cookie-free page traffic and Core Web Vitals performance metrics alongside a static Google Search Console verification meta tag. Refer to Vercel's documentation for hosting-level operational tokens.
 
 ## 15. Third-Party Services and Dependencies
 - **App Packages (`pubspec.yaml`):** Flutter SDK, `flutter_localizations`, `flutter_riverpod`, `shared_preferences`, `qr_flutter`, `mobile_scanner`, `crypto`, `path`, `file_picker`, `desktop_drop`.
-- **Website Packages (`website/package.json`):** `react`, `react-dom`.
-- **App Stores / Web Host:** Google Play, Microsoft Store, GitHub Releases, or the configured website host operate under their own privacy notices when used for distribution.
+- **Website Packages (`website/package.json`):** `react`, `react-dom`, `@vercel/analytics`, `@vercel/speed-insights`.
+- **App Stores / Web Host:** Vercel (promotional website hosting & insights) and, when published, Google Play, Microsoft Store, and GitHub Releases operate under their own privacy notices.
 
 ## 16. Data Sharing and Disclosure
 SimpleShare does not sell, rent, or transmit personal data to third parties. Application data is exchanged solely with peer devices or local browsers you authorize.

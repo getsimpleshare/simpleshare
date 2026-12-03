@@ -233,18 +233,21 @@ export const PrivacyPolicy: React.FC = () => {
         <section className="legal-section">
           <h2>14. Cookies and Analytics</h2>
           <p>
-            This promotional website does not use advertising trackers, third-party
-            analytics scripts, or marketing cookies. No analytics SDKs are
-            embedded in the SimpleShare application. If hosting infrastructure
-            uses strictly necessary operational cookies or security tokens (such
-            as DDoS mitigation), consult the hosting provider’s documentation
-            once configured.
+            No analytics SDKs, advertising trackers, or marketing cookies are
+            embedded inside the SimpleShare native application or local
+            SimpleShare Web tool. On this public promotional website,{' '}
+            <strong>Vercel Web Analytics</strong> and{' '}
+            <strong>Vercel Speed Insights</strong> are enabled to measure
+            aggregate, cookie-free page traffic and Core Web Vitals performance
+            metrics, alongside a static Google Search Console verification tag.
+            If hosting infrastructure uses strictly necessary operational tokens
+            (such as DDoS mitigation), consult Vercel’s privacy documentation.
           </p>
         </section>
 
         <section className="legal-section">
           <h2>15. Third-Party Services and Dependencies</h2>
-          <p>SimpleShare includes only open-source client-side packages:</p>
+          <p>SimpleShare includes open-source client-side packages and web-host tooling:</p>
           <ul>
             <li>
               <strong>Flutter Application Dependencies:</strong> Flutter SDK,{' '}
@@ -255,14 +258,15 @@ export const PrivacyPolicy: React.FC = () => {
               these packages transmit telemetry to SimpleShare servers.
             </li>
             <li>
-              <strong>Promotional Website Dependencies:</strong> React and
-              React DOM (bundled as static browser scripts).
+              <strong>Promotional Website Dependencies:</strong> React, React
+              DOM, <code>@vercel/analytics</code>, and{' '}
+              <code>@vercel/speed-insights</code>.
             </li>
             <li>
-              <strong>Distribution &amp; Hosting Platforms:</strong> When
-              published, Google Play, Microsoft Store, GitHub Releases, or the
-              configured static web host process downloads and store diagnostics
-              under their own independent privacy policies.
+              <strong>Distribution &amp; Hosting Platforms:</strong> Hosted on
+              Vercel (`website/`) and, when published, Google Play, Microsoft
+              Store, or GitHub Releases under their own independent privacy
+              policies.
             </li>
           </ul>
         </section>
