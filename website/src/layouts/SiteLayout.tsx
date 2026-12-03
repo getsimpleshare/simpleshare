@@ -196,6 +196,11 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({
                     FAQ
                   </a>
                 </li>
+                <li>
+                  <a href="/#donate" onClick={(e) => handleLink(e, '/', 'donate')}>
+                    Donate
+                  </a>
+                </li>
               </ul>
             </div>
 

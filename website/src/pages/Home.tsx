@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { DonateCard } from '../components/DonateCard';
 import { HeroGraphic } from '../components/HeroGraphic';
 import {
   AndroidIcon,
@@ -479,6 +480,13 @@ export const Home: React.FC = () => {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Voluntary Support / Donate */}
+      <section className="section" id="donate">
+        <div className="container" style={{ maxWidth: 920 }}>
+          <DonateCard />
         </div>
       </section>
     </>

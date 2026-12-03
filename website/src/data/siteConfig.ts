@@ -43,6 +43,10 @@ export const siteConfig = {
     trimEnv(import.meta.env.VITE_CONTACT_EMAIL) || 'mauryaabhay518@gmail.com',
   appVersion: '1.0.0+1',
   androidPackageId: 'com.simpleshare.simpleshare',
+  donation: {
+    upiId: 'developers0@ptyes',
+    upiLink: 'upi://pay?pa=developers0@ptyes&pn=SimpleShare&cu=INR',
+  },
   releases: {
     androidPlayUrl: trimEnv(import.meta.env.VITE_ANDROID_PLAY_URL),
     androidApkUrl: trimEnv(import.meta.env.VITE_ANDROID_APK_URL),

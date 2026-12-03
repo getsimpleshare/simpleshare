@@ -1,4 +1,5 @@
 import React from 'react';
+import { DonateCard } from '../components/DonateCard';
 import { siteConfig } from '../data/siteConfig';
 
 export const About: React.FC = () => {
@@ -135,6 +136,11 @@ export const About: React.FC = () => {
               </a>
             </li>
           </ul>
+        </section>
+
+        <section className="legal-section" id="donate">
+          <h2>Support SimpleShare</h2>
+          <DonateCard compact />
         </section>
       </div>
     </>
