@@ -11,14 +11,14 @@
   IgnorableNamespaces="uap rescap desktop">
 
   <Identity
-    Name="[PublisherNamePlaceholder].SimpleShare"
-    Publisher="[CN=PublisherIdentityPlaceholder]"
+    Name="AbhayKushwaha.SimpleShareWindows"
+    Publisher="CN=BBA35D75-5495-485E-8A19-02B595A48A21"
     Version="1.0.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>SimpleShare</DisplayName>
-    <PublisherDisplayName>[PublisherDisplayNamePlaceholder]</PublisherDisplayName>
+    <DisplayName>Simple Share Windows</DisplayName>
+    <PublisherDisplayName>Abhay Kushwaha</PublisherDisplayName>
     <Logo>Images\StoreLogo.png</Logo>
   </Properties>
 

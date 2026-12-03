@@ -562,27 +562,14 @@ class _InfoRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Flexible(
-            child: Text(
-              label,
-              style: textTheme.bodySmall,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.bodySmall?.copyWith(
-                color: palette.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
+          Text(label, style: textTheme.bodySmall),
+          const Spacer(),
+          Text(
+            value,
+            style: textTheme.bodySmall?.copyWith(
+              color: palette.textPrimary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

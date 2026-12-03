@@ -52,6 +52,7 @@ app.*.map.json
 *.keystore
 *.pfx
 *.p12
+android/key.properties
 
 # Promotional website build & dependencies
 /website/node_modules/

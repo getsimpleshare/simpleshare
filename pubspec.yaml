@@ -14,7 +14,7 @@ publish_to: 'none'
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.0.2+3
 
 environment:
   sdk: ^3.11.0
@@ -105,9 +105,10 @@ flutter:
   # see https://flutter.dev/to/font-from-package
 
 msix_config:
-  display_name: SimpleShare
-  publisher_display_name: Abhay Kushwaha // SimpleShare
-  identity_name: com.simpleshare.simpleshare
+  display_name: Simple Share Windows
+  publisher_display_name: Abhay Kushwaha
+  identity_name: AbhayKushwaha.SimpleShareWindows
+  publisher: CN=BBA35D75-5495-485E-8A19-02B595A48A21
   msix_version: 1.0.0.0
   logo_path: assets/branding/simpleshare_logo.png
   trim_logo: false
