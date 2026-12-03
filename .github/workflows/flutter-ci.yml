@@ -103,7 +103,7 @@ jobs:
         run: rm -f android/key.properties android/app/release-keystore.jks
 
       - name: Upload AAB artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: simpleshare-android-aab
           path: build/app/outputs/bundle/release/app-release.aab
@@ -134,7 +134,7 @@ jobs:
         run: flutter build windows --release
 
       - name: Upload Windows release bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: simpleshare-windows-release
           path: build/windows/x64/runner/Release/
