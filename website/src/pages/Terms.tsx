@@ -17,32 +17,44 @@ export const Terms: React.FC = () => {
 
       <div className="legal-container">
         <div className="notice-box" role="note">
-          <strong>Legal Review Notice:</strong> All bracketed publisher,
-          contact, date, and governing-law placeholders must be completed and
-          reviewed by qualified legal counsel before public launch.
+          <strong>Legal Review Notice:</strong> These Terms reflect
+          SimpleShare’s actual software behavior and local-network architecture.
+          Independent legal review is recommended before public store
+          distribution.
         </div>
 
         <table className="placeholder-table">
           <tbody>
             <tr>
               <th>Publisher / Provider</th>
-              <td>[Legal entity or publisher name]</td>
+              <td>{siteConfig.publisherName}</td>
             </tr>
             <tr>
               <th>Contact Email</th>
-              <td>{siteConfig.contactEmail || '[Contact email]'}</td>
+              <td>
+                <a
+                  href={`mailto:${siteConfig.contactEmail}`}
+                  style={{ color: 'var(--primary-emerald)', fontWeight: 600 }}
+                >
+                  {siteConfig.contactEmail}
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <th>Postal Address</th>
+              <td>{siteConfig.postalAddress}</td>
             </tr>
             <tr>
               <th>Effective Date</th>
-              <td>[Effective date]</td>
+              <td>{siteConfig.effectiveDate}</td>
             </tr>
             <tr>
               <th>Last Updated Date</th>
-              <td>[Last updated date]</td>
+              <td>{siteConfig.lastUpdatedDate}</td>
             </tr>
             <tr>
               <th>Governing Jurisdiction</th>
-              <td>[Jurisdiction]</td>
+              <td>{siteConfig.jurisdiction}</td>
             </tr>
           </tbody>
         </table>
@@ -212,7 +224,7 @@ export const Terms: React.FC = () => {
           <h2>17. Limitation of Liability</h2>
           <p>
             TO THE EXTENT PERMITTED BY APPLICABLE LAW,{' '}
-            <strong>[Legal entity or publisher name]</strong> SHALL NOT BE
+            <strong>{siteConfig.publisherName}</strong> SHALL NOT BE
             LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR
             PUNITIVE DAMAGES, OR LOSS OF DATA OR PROFITS, ARISING FROM USE OF
             SIMPLESHARE OR TRANSFER INTERRUPTIONS. WHERE LIABILITY CANNOT BE
@@ -225,7 +237,7 @@ export const Terms: React.FC = () => {
           <h2>18. Indemnity</h2>
           <p>
             To the extent permitted by law, you agree to indemnify{' '}
-            <strong>[Legal entity or publisher name]</strong> against third-party
+            <strong>{siteConfig.publisherName}</strong> against third-party
             claims arising from unlawful files you share or misuse of the
             software in violation of these Terms.
           </p>
@@ -252,7 +264,7 @@ export const Terms: React.FC = () => {
           <h2>21. Governing Law and Jurisdiction</h2>
           <p>
             These Terms are governed by the laws of{' '}
-            <strong>[Jurisdiction]</strong>, subject to mandatory consumer
+            <strong>{siteConfig.jurisdiction}</strong>, subject to mandatory consumer
             protection rights in your place of residence.
           </p>
         </section>
@@ -260,11 +272,17 @@ export const Terms: React.FC = () => {
         <section className="legal-section">
           <h2>22. Contact Details</h2>
           <p>
-            Publisher: <strong>[Legal entity or publisher name]</strong>
+            Publisher: <strong>{siteConfig.publisherName}</strong>
             <br />
-            Email: <strong>{siteConfig.contactEmail || '[Contact email]'}</strong>
+            Email:{' '}
+            <a
+              href={`mailto:${siteConfig.contactEmail}`}
+              style={{ color: 'var(--primary-emerald)', fontWeight: 600 }}
+            >
+              {siteConfig.contactEmail}
+            </a>
             <br />
-            Address: <strong>[Postal address, if legally required]</strong>
+            Address: <strong>{siteConfig.postalAddress}</strong>
           </p>
         </section>
       </div>

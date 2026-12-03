@@ -2,13 +2,14 @@
 
 > **Legal Review Notice:** All bracketed placeholders below must be completed and reviewed by qualified legal counsel before public release or app-store submission.
 
-| Field | Value / Placeholder |
+| Field | Details |
 |---|---|
-| **Publisher / Provider** | `[Legal entity or publisher name]` |
-| **Contact Email** | `[Contact email]` |
-| **Effective Date** | `[Effective date]` |
-| **Last Updated Date** | `[Last updated date]` |
-| **Governing Jurisdiction** | `[Jurisdiction]` |
+| **Publisher / Provider** | Abhay Kushwaha // SimpleShare |
+| **Contact Email** | `mauryaabhay518@gmail.com` |
+| **Postal Address** | Kanpur, Uttar Pradesh |
+| **Effective Date** | 15 December 2026 |
+| **Last Updated Date** | 15 December 2026 |
+| **Governing Jurisdiction** | India (Courts at Kanpur Nagar, Uttar Pradesh) |
 
 *(Synchronized public web version rendered at [`website/src/pages/Terms.tsx`](file:///e:/SimpleShare/website/src/pages/Terms.tsx) under `/terms`.)*
 
@@ -63,10 +64,10 @@ Updates may modify features, local protocols, or platform compatibility.
 TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, SIMPLESHARE AND THIS WEBSITE ARE PROVIDED “AS IS” AND “AS AVAILABLE” WITHOUT WARRANTIES OF ANY KIND.
 
 ## 17. Limitation of Liability
-TO THE EXTENT PERMITTED BY APPLICABLE LAW, `[Legal entity or publisher name]` SHALL NOT BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR DATA-LOSS DAMAGES ARISING FROM USE OF THE SOFTWARE. WHERE LIABILITY CANNOT BE EXCLUDED BY LAW, IT IS LIMITED TO THE MINIMUM EXTENT PERMITTED.
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, Abhay Kushwaha // SimpleShare SHALL NOT BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR DATA-LOSS DAMAGES ARISING FROM USE OF THE SOFTWARE. WHERE LIABILITY CANNOT BE EXCLUDED BY LAW, IT IS LIMITED TO THE MINIMUM EXTENT PERMITTED.
 
 ## 18. Indemnity
-To the extent permitted by applicable law, you agree to indemnify `[Legal entity or publisher name]` for claims arising from unlawful content you share or misuse of SimpleShare.
+To the extent permitted by applicable law, you agree to indemnify Abhay Kushwaha // SimpleShare for claims arising from unlawful content you share or misuse of SimpleShare.
 
 ## 19. Suspension or Termination
 You may stop using SimpleShare anytime by uninstalling it; your right to use the software terminates upon breach of these Terms.
@@ -75,9 +76,9 @@ You may stop using SimpleShare anytime by uninstalling it; your right to use the
 Revised terms take effect upon posting with an updated `Effective Date`.
 
 ## 21. Governing Law and Jurisdiction
-Governed by the laws of `[Jurisdiction]`, subject to non-waivable local consumer rights.
+Governed by the laws of India (Courts at Kanpur Nagar, Uttar Pradesh), subject to non-waivable local consumer rights.
 
 ## 22. Contact Details
-- Publisher: `[Legal entity or publisher name]`
-- Email: `[Contact email]`
-- Address: `[Postal address, if legally required]`
+- Publisher: Abhay Kushwaha // SimpleShare
+- Email: `mauryaabhay518@gmail.com`
+- Address: Kanpur, Uttar Pradesh

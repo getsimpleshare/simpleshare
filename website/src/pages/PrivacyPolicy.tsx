@@ -17,38 +17,46 @@ export const PrivacyPolicy: React.FC = () => {
 
       <div className="legal-container">
         <div className="notice-box" role="note">
-          <strong>Legal Review Notice:</strong> This policy reflects SimpleShare’s
-          actual implementation and prepares disclosures aligned with India’s{' '}
+          <strong>Legal Disclosure Notice:</strong> This policy reflects
+          SimpleShare’s actual implementation and prepares disclosures aligned
+          with India’s{' '}
           <strong>Digital Personal Data Protection Act, 2023 (DPDPA)</strong>.
-          Legal counsel must review and replace all bracketed placeholders
-          before public release or app-store submission.
+          Independent legal review is still recommended prior to commercial or
+          app-store distribution.
         </div>
 
         <table className="placeholder-table">
           <tbody>
             <tr>
               <th>Publisher / Data Fiduciary</th>
-              <td>[Legal entity or publisher name]</td>
+              <td>{siteConfig.publisherName}</td>
             </tr>
             <tr>
               <th>Contact Email</th>
-              <td>{siteConfig.contactEmail || '[Contact email]'}</td>
+              <td>
+                <a
+                  href={`mailto:${siteConfig.contactEmail}`}
+                  style={{ color: 'var(--primary-emerald)', fontWeight: 600 }}
+                >
+                  {siteConfig.contactEmail}
+                </a>
+              </td>
             </tr>
             <tr>
               <th>Postal Address</th>
-              <td>[Postal address, if legally required]</td>
+              <td>{siteConfig.postalAddress}</td>
             </tr>
             <tr>
               <th>Effective Date</th>
-              <td>[Effective date]</td>
+              <td>{siteConfig.effectiveDate}</td>
             </tr>
             <tr>
               <th>Last Updated Date</th>
-              <td>[Last updated date]</td>
+              <td>{siteConfig.lastUpdatedDate}</td>
             </tr>
             <tr>
               <th>Jurisdiction</th>
-              <td>[Jurisdiction]</td>
+              <td>{siteConfig.jurisdiction}</td>
             </tr>
           </tbody>
         </table>
@@ -312,7 +320,7 @@ export const PrivacyPolicy: React.FC = () => {
             where the Digital Personal Data Protection Act, 2023 (India) or other
             applicable privacy laws grant rights of access, correction, erasure,
             or grievance redressal, contact{' '}
-            <strong>{siteConfig.contactEmail || '[Contact email]'}</strong>.
+            <strong>{siteConfig.contactEmail}</strong>.
           </p>
         </section>
 
@@ -337,11 +345,17 @@ export const PrivacyPolicy: React.FC = () => {
         <section className="legal-section">
           <h2>23. Contact Information</h2>
           <p>
-            Publisher: <strong>[Legal entity or publisher name]</strong>
+            Publisher: <strong>{siteConfig.publisherName}</strong>
             <br />
-            Email: <strong>{siteConfig.contactEmail || '[Contact email]'}</strong>
+            Email:{' '}
+            <a
+              href={`mailto:${siteConfig.contactEmail}`}
+              style={{ color: 'var(--primary-emerald)', fontWeight: 600 }}
+            >
+              {siteConfig.contactEmail}
+            </a>
             <br />
-            Address: <strong>[Postal address, if legally required]</strong>
+            Address: <strong>{siteConfig.postalAddress}</strong>
           </p>
         </section>
       </div>

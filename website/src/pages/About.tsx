@@ -104,8 +104,12 @@ export const About: React.FC = () => {
         </section>
 
         <section className="legal-section">
-          <h2>Project Links</h2>
+          <h2>Publisher &amp; Project Links</h2>
           <ul>
+            <li>
+              <strong>Publisher:</strong> {siteConfig.publisherName} (
+              {siteConfig.postalAddress})
+            </li>
             <li>
               <strong>Source Repository:</strong>{' '}
               {siteConfig.githubUrl ? (
@@ -118,21 +122,17 @@ export const About: React.FC = () => {
                   {siteConfig.githubUrl}
                 </a>
               ) : (
-                '[GitHub repository URL — pending public release configuration]'
+                'Pending public repository release'
               )}
             </li>
             <li>
               <strong>Contact:</strong>{' '}
-              {siteConfig.contactEmail ? (
-                <a
-                  href={`mailto:${siteConfig.contactEmail}`}
-                  style={{ color: 'var(--primary-emerald)', fontWeight: 600 }}
-                >
-                  {siteConfig.contactEmail}
-                </a>
-              ) : (
-                '[Contact email]'
-              )}
+              <a
+                href={`mailto:${siteConfig.contactEmail}`}
+                style={{ color: 'var(--primary-emerald)', fontWeight: 600 }}
+              >
+                {siteConfig.contactEmail}
+              </a>
             </li>
           </ul>
         </section>

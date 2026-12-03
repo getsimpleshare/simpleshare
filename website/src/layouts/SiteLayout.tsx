@@ -223,17 +223,13 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({
                     </a>
                   </li>
                 ) : (
-                  <li>GitHub Repository: Pending configuration</li>
+                  <li>GitHub Repository: Pending public release</li>
                 )}
-                {siteConfig.contactEmail ? (
-                  <li>
-                    <a href={`mailto:${siteConfig.contactEmail}`}>
-                      {siteConfig.contactEmail}
-                    </a>
-                  </li>
-                ) : (
-                  <li>Contact: [Contact email]</li>
-                )}
+                <li>
+                  <a href={`mailto:${siteConfig.contactEmail}`}>
+                    {siteConfig.contactEmail}
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
@@ -241,7 +237,7 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({
           <div className="footer-bottom">
             <span>
               &copy; {new Date().getFullYear()} SimpleShare &bull; Publisher:{' '}
-              [Legal entity or publisher name]
+              {siteConfig.publisherName} ({siteConfig.postalAddress})
             </span>
             <span>SimpleShare Web runs locally on your host device, not online.</span>
           </div>

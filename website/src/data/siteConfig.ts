@@ -32,9 +32,15 @@ export const siteConfig = {
   productName: 'SimpleShare',
   tagline: 'Share freely. Connect directly.',
   positioning: 'Fast. Private. Offline.',
+  publisherName: 'Abhay Kushwaha // SimpleShare',
+  postalAddress: 'Kanpur, Uttar Pradesh',
+  effectiveDate: '15 December 2026',
+  lastUpdatedDate: '15 December 2026',
+  jurisdiction: 'India (Courts at Kanpur Nagar, Uttar Pradesh)',
   siteUrl: trimEnv(import.meta.env.VITE_SITE_URL),
   githubUrl: trimEnv(import.meta.env.VITE_GITHUB_URL),
-  contactEmail: trimEnv(import.meta.env.VITE_CONTACT_EMAIL),
+  contactEmail:
+    trimEnv(import.meta.env.VITE_CONTACT_EMAIL) || 'mauryaabhay518@gmail.com',
   appVersion: '1.0.0+1',
   androidPackageId: 'com.simpleshare.simpleshare',
   releases: {

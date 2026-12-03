@@ -2,14 +2,14 @@
 
 > **Legal Review Notice:** This document reflects the actual technical behavior of SimpleShare (native apps, local SimpleShare Web, and promotional website) and is prepared for alignment with applicable privacy laws including India’s **Digital Personal Data Protection Act, 2023 (DPDPA)**. Qualified legal counsel must review and replace all bracketed placeholders before public launch or app-store submission.
 
-| Field | Value / Placeholder |
+| Field | Details |
 |---|---|
-| **Publisher / Data Fiduciary** | `[Legal entity or publisher name]` |
-| **Contact Email** | `[Contact email]` |
-| **Postal Address** | `[Postal address, if legally required]` |
-| **Effective Date** | `[Effective date]` |
-| **Last Updated Date** | `[Last updated date]` |
-| **Jurisdiction** | `[Jurisdiction]` |
+| **Publisher / Data Fiduciary** | Abhay Kushwaha // SimpleShare |
+| **Contact Email** | `mauryaabhay518@gmail.com` |
+| **Postal Address** | Kanpur, Uttar Pradesh |
+| **Effective Date** | 15 December 2026 |
+| **Last Updated Date** | 15 December 2026 |
+| **Jurisdiction** | India (Courts at Kanpur Nagar, Uttar Pradesh) |
 
 *(Synchronized public web version rendered at [`website/src/pages/PrivacyPolicy.tsx`](file:///e:/SimpleShare/website/src/pages/PrivacyPolicy.tsx) under `/privacy`.)*
 
@@ -76,7 +76,7 @@ SimpleShare enforces receiver approval dialogs, scoped random tokens, constant-t
 SimpleShare does not knowingly collect personal data from children or individuals under 18 years of age under DPDPA 2023.
 
 ## 20. User Rights and Data Deletion (Including DPDPA 2023)
-You control all local app data on your devices directly (edit alias, clear history, forget peers, uninstall). Where India’s Digital Personal Data Protection Act, 2023 or applicable laws grant rights of access, correction, erasure, or grievance redressal for promotional website or support records, contact `[Contact email]`.
+You control all local app data on your devices directly (edit alias, clear history, forget peers, uninstall). Where India’s Digital Personal Data Protection Act, 2023 or applicable laws grant rights of access, correction, erasure, or grievance redressal for promotional website or support records, contact `mauryaabhay518@gmail.com`.
 
 ## 21. International Use
 Local file transfers never leave your LAN. Public promotional website and store access depend on where hosting and store servers reside.
@@ -85,6 +85,6 @@ Local file transfers never leave your LAN. Public promotional website and store 
 Updates will be published on `/privacy` and reflected in the `Last Updated Date` above.
 
 ## 23. Contact Information
-- Publisher: `[Legal entity or publisher name]`
-- Email: `[Contact email]`
-- Address: `[Postal address, if legally required]`
+- Publisher: Abhay Kushwaha // SimpleShare
+- Email: `mauryaabhay518@gmail.com`
+- Address: Kanpur, Uttar Pradesh
