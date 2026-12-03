@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simpleshare/app/providers/core_providers.dart';
 import 'package:simpleshare/app/theme/app_colors.dart';
+import 'package:simpleshare/app/theme/app_spacing.dart';
 import 'package:simpleshare/features/connections/presentation/incoming_request_presenter.dart';
 import 'package:simpleshare/features/devices/presentation/devices_hub_screen.dart';
 import 'package:simpleshare/features/history/presentation/transfer_history_screen.dart';
@@ -43,9 +44,8 @@ enum AppDestination {
   };
 }
 
-/// Adaptive shell switching cleanly between a desktop [NavigationRail]
-/// and mobile [NavigationBar], hosting incoming pairing, transfer, and text
-/// listeners as well as desktop keyboard navigation shortcuts.
+/// Adaptive shell switching cleanly between a slim desktop [NavigationRail]
+/// and a compact mobile [NavigationBar].
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
@@ -102,7 +102,8 @@ class _AppShellState extends ConsumerState<AppShell> {
             child: IncomingTextListener(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final useRail = constraints.maxWidth >= 760;
+                  final useRail =
+                      constraints.maxWidth >= AppSpacing.desktopBreakpoint;
 
                   return Scaffold(
                     body: SafeArea(
@@ -117,8 +118,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                                   ),
                               labelType: NavigationRailLabelType.all,
                               leading: const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 16),
-                                child: BrandLogo(size: 36, borderRadius: 10),
+                                padding: EdgeInsets.symmetric(vertical: 12),
+                                child: BrandLogo(size: 34, borderRadius: 9),
                               ),
                               destinations: [
                                 for (final dest in AppDestination.values)
@@ -147,11 +148,13 @@ class _AppShellState extends ConsumerState<AppShell> {
                         ? null
                         : Container(
                             decoration: const BoxDecoration(
+                              color: AppColors.surface,
                               border: Border(
                                 top: BorderSide(color: AppColors.border),
                               ),
                             ),
                             child: NavigationBar(
+                              height: 64,
                               selectedIndex: _current.index,
                               onDestinationSelected: (index) =>
                                   _selectDestination(

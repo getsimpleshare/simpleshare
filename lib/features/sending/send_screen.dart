@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simpleshare/app/providers/core_providers.dart';
 import 'package:simpleshare/app/theme/app_colors.dart';
+import 'package:simpleshare/app/theme/app_spacing.dart';
 import 'package:simpleshare/core/files/file_source.dart';
 import 'package:simpleshare/features/browser_sharing/domain/browser_session.dart';
 import 'package:simpleshare/features/browser_sharing/presentation/browser_sharing_screen.dart';
@@ -21,6 +22,8 @@ import 'package:simpleshare/l10n/app_localizations.dart';
 import 'package:simpleshare/shared/extensions/device_platform_ui.dart';
 import 'package:simpleshare/shared/models/device_platform.dart';
 import 'package:simpleshare/shared/utils/formatters.dart';
+import 'package:simpleshare/shared/utils/session_status_ui.dart';
+import 'package:simpleshare/shared/widgets/app_surface.dart';
 import 'package:simpleshare/shared/widgets/connection_status_badge.dart';
 import 'package:simpleshare/shared/widgets/section_header.dart';
 import 'package:simpleshare/shared/widgets/status_pill.dart';
@@ -40,6 +43,8 @@ class _SendScreenState extends ConsumerState<SendScreen> {
   _SendMode _mode = _SendMode.files;
   final TextEditingController _textController = TextEditingController();
   bool _textFromClipboard = false;
+  String? _selectedPeerId;
+  String? _selectedBrowserClientId;
 
   @override
   void dispose() {
@@ -200,78 +205,235 @@ class _SendScreenState extends ConsumerState<SendScreen> {
   Widget build(BuildContext context) {
     final selection = ref.watch(sendSelectionProvider);
     final connectionAsync = ref.watch(connectionStateProvider);
+    final session = ref.watch(localSessionProvider);
     final browserClients =
         ref.watch(browserSharingStateProvider).asData?.value.clients ??
         const <BrowserClientConnection>[];
     final isWindows = ref.watch(platformInfoProvider).isWindows;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 860;
-        final horizontalPadding = isWide ? 32.0 : 18.0;
+    final peers =
+        connectionAsync.asData?.value.peers
+            .where((p) => p.isNearby || p.status == ConnectionStatus.connected)
+            .toList(growable: false) ??
+        const <PeerConnectionRecord>[];
+    final activeBrowsers = _mode == _SendMode.files
+        ? browserClients
+        : const <BrowserClientConnection>[];
 
-        final selectionPane = _SelectionPane(
-          mode: _mode,
-          onModeChanged: (next) => setState(() => _mode = next),
-          textController: _textController,
-          textFromClipboard: _textFromClipboard,
-          onTextEdited: () => setState(() => _textFromClipboard = false),
-          onPasteClipboard: _pasteFromClipboard,
-          selection: selection,
-          isWindows: isWindows,
-          isDragging: _isDragging,
-          onDragChanged: (dragging) => setState(() => _isDragging = dragging),
-          onDroppedPaths: (paths) =>
-              ref.read(sendSelectionProvider.notifier).addDroppedPaths(paths),
-        );
+    PeerConnectionRecord? selectedPeer;
+    if (_selectedPeerId != null) {
+      for (final p in peers) {
+        if (p.deviceId == _selectedPeerId) {
+          selectedPeer = p;
+          break;
+        }
+      }
+    }
+    BrowserClientConnection? selectedBrowser;
+    if (_selectedBrowserClientId != null) {
+      for (final c in activeBrowsers) {
+        if (c.clientId == _selectedBrowserClientId) {
+          selectedBrowser = c;
+          break;
+        }
+      }
+    }
 
-        final hasPayload = _mode == _SendMode.files
-            ? selection.sources.isNotEmpty
-            : _textController.text.trim().isNotEmpty;
+    final hasPayload = _mode == _SendMode.files
+        ? selection.sources.isNotEmpty
+        : _textController.text.trim().isNotEmpty;
+    final hasRecipient = selectedPeer != null || selectedBrowser != null;
 
-        final recipientPane = _RecipientsPane(
-          mode: _mode,
-          connectionAsync: connectionAsync,
-          browserClients: _mode == _SendMode.files
-              ? browserClients
-              : const <BrowserClientConnection>[],
-          hasSelection: hasPayload,
-          isStarting: _startingTransfer,
-          onSendToPeer: _sendToPeer,
-          onSendToBrowser: _sendToBrowserClient,
-          onToggleFavorite: (id) =>
-              ref.read(connectionManagerProvider).toggleFavorite(id),
-        );
+    final String summaryCount = _mode == _SendMode.files
+        ? '${selection.totalFiles} ${selection.totalFiles == 1 ? "item" : "items"}'
+        : '1 text snippet';
+    final String? recipientName =
+        selectedPeer?.displayLabel ?? selectedBrowser?.clientName;
 
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding,
-            vertical: 24,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1060),
-              child: isWide
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(flex: 6, child: selectionPane),
-                        const SizedBox(width: 24),
-                        Expanded(flex: 5, child: recipientPane),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        selectionPane,
-                        const SizedBox(height: 28),
-                        recipientPane,
-                      ],
-                    ),
+    VoidCallback? primarySendCallback;
+    if (hasPayload && hasRecipient && !_startingTransfer) {
+      if (selectedPeer != null) {
+        final target = selectedPeer;
+        primarySendCallback = () => _sendToPeer(target);
+      } else if (selectedBrowser != null) {
+        final target = selectedBrowser;
+        primarySendCallback = () => _sendToBrowserClient(target);
+      }
+    }
+
+    return Column(
+      children: [
+        Expanded(
+          child: AppPageScrollView(
+            maxWidth: AppSpacing.maxSendWidth,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 780;
+
+                final selectionPane = _SelectionPane(
+                  mode: _mode,
+                  onModeChanged: (next) => setState(() {
+                    _mode = next;
+                    if (next == _SendMode.text) {
+                      _selectedBrowserClientId = null;
+                    }
+                  }),
+                  textController: _textController,
+                  textFromClipboard: _textFromClipboard,
+                  onTextEdited: () =>
+                      setState(() => _textFromClipboard = false),
+                  onPasteClipboard: _pasteFromClipboard,
+                  selection: selection,
+                  isWindows: isWindows,
+                  isDragging: _isDragging,
+                  onDragChanged: (dragging) =>
+                      setState(() => _isDragging = dragging),
+                  onDroppedPaths: (paths) => ref
+                      .read(sendSelectionProvider.notifier)
+                      .addDroppedPaths(paths),
+                );
+
+                final recipientPane = _RecipientsPane(
+                  mode: _mode,
+                  session: session,
+                  connectionAsync: connectionAsync,
+                  browserClients: activeBrowsers,
+                  selectedPeerId: selectedPeer?.deviceId,
+                  selectedBrowserClientId: selectedBrowser?.clientId,
+                  onSelectPeer: (peer) => setState(() {
+                    _selectedPeerId = peer.deviceId;
+                    _selectedBrowserClientId = null;
+                  }),
+                  onSelectBrowser: (client) => setState(() {
+                    _selectedBrowserClientId = client.clientId;
+                    _selectedPeerId = null;
+                  }),
+                  onToggleFavorite: (id) =>
+                      ref.read(connectionManagerProvider).toggleFavorite(id),
+                );
+
+                if (isWide) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 6, child: selectionPane),
+                      const SizedBox(width: AppSpacing.lg),
+                      Expanded(flex: 5, child: recipientPane),
+                    ],
+                  );
+                }
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    selectionPane,
+                    const SizedBox(height: AppSpacing.lg),
+                    recipientPane,
+                  ],
+                );
+              },
             ),
           ),
-        );
-      },
+        ),
+        _PrimarySendBar(
+          hasPayload: hasPayload,
+          hasRecipient: hasRecipient,
+          isStarting: _startingTransfer,
+          summaryCount: summaryCount,
+          totalBytesLabel: _mode == _SendMode.files && !selection.isEmpty
+              ? Formatters.formatBytes(selection.totalBytes)
+              : null,
+          recipientName: recipientName,
+          onSend: primarySendCallback,
+        ),
+      ],
+    );
+  }
+}
+
+class _PrimarySendBar extends StatelessWidget {
+  const _PrimarySendBar({
+    required this.hasPayload,
+    required this.hasRecipient,
+    required this.isStarting,
+    required this.summaryCount,
+    required this.totalBytesLabel,
+    required this.recipientName,
+    required this.onSend,
+  });
+
+  final bool hasPayload;
+  final bool hasRecipient;
+  final bool isStarting;
+  final String summaryCount;
+  final String? totalBytesLabel;
+  final String? recipientName;
+  final VoidCallback? onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final statusText = !hasPayload
+        ? 'Select files, a folder, or text to share'
+        : !hasRecipient
+        ? '$summaryCount selected${totalBytesLabel != null ? " ($totalBytesLabel)" : ""} • Choose a recipient'
+        : '$summaryCount${totalBytesLabel != null ? " ($totalBytesLabel)" : ""} → $recipientName';
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSpacing.maxSendWidth),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      statusText,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: hasPayload && hasRecipient
+                            ? AppColors.textPrimary
+                            : AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      'Receiver must approve before transfer starts',
+                      style: textTheme.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                onPressed: onSend,
+                icon: isStarting
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.send_rounded, size: 17),
+                label: Text(hasRecipient ? 'Send ($summaryCount)' : 'Send'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -309,18 +471,23 @@ class _SelectionPane extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
 
+    final header = const SectionHeader(
+      title: '1. Select what to share',
+      subtitle: 'Choose files, photos, videos, folders or text.',
+    );
+
     final modeSelector = SegmentedButton<_SendMode>(
       showSelectedIcon: false,
-      segments: [
+      segments: const [
         ButtonSegment(
           value: _SendMode.files,
-          label: Text(l10n.sendFilesAction),
-          icon: const Icon(Icons.folder_copy_outlined, size: 17),
+          label: Text('Files'),
+          icon: Icon(Icons.folder_copy_outlined, size: 16),
         ),
         ButtonSegment(
           value: _SendMode.text,
-          label: Text(l10n.sendTextAction),
-          icon: const Icon(Icons.text_fields_rounded, size: 17),
+          label: Text('Text / Link'),
+          icon: Icon(Icons.text_fields_rounded, size: 16),
         ),
       ],
       selected: <_SendMode>{mode},
@@ -334,30 +501,18 @@ class _SelectionPane extends ConsumerWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionHeader(
-            title: l10n.isHindi
-                ? '1. टेक्स्ट या लिंक लिखें'
-                : '1. Enter Text or Link',
-            subtitle: l10n.isHindi
-                ? 'नोट्स, लिंक या क्लिपबोर्ड टेक्स्ट लोकल नेटवर्क पर भेजें।'
-                : 'Share notes, links, or clipboard text offline with explicit approval.',
-          ),
-          const SizedBox(height: 12),
-          modeSelector,
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
+          header,
+          const SizedBox(height: AppSpacing.sm),
+          Align(alignment: Alignment.centerLeft, child: modeSelector),
+          const SizedBox(height: AppSpacing.sm),
+          AppSurface(
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
                   controller: textController,
-                  maxLines: 6,
+                  maxLines: 5,
                   maxLength: SafeTextShareInspector.maxTextLength,
                   onChanged: (_) => onTextEdited(),
                   decoration: const InputDecoration(
@@ -366,14 +521,14 @@ class _SelectionPane extends ConsumerWidget {
                     alignLabelWithHint: true,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.xs),
                 Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
-                    OutlinedButton.icon(
+                    FilledButton.tonalIcon(
                       onPressed: onPasteClipboard,
-                      icon: const Icon(Icons.content_paste_rounded, size: 17),
+                      icon: const Icon(Icons.content_paste_rounded, size: 16),
                       label: Text(l10n.pasteFromClipboard),
                     ),
                     if (textController.text.isNotEmpty)
@@ -387,12 +542,15 @@ class _SelectionPane extends ConsumerWidget {
                   ],
                 ),
                 if (preview != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.xs),
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.softMint,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       'Offline URL preview (${preview.scheme}): ${preview.displayHost}',
@@ -404,7 +562,7 @@ class _SelectionPane extends ConsumerWidget {
                   ),
                 ],
                 if (textFromClipboard) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     'Prepared from explicit clipboard paste (not monitored automatically).',
                     style: textTheme.bodySmall,
@@ -417,90 +575,108 @@ class _SelectionPane extends ConsumerWidget {
       );
     }
 
-    final pickerControls = Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: [
-        FilledButton.icon(
-          onPressed: selection.isPicking ? null : notifier.pickFiles,
-          icon: const Icon(Icons.insert_drive_file_outlined, size: 18),
-          label: const Text('Files'),
-        ),
-        OutlinedButton.icon(
-          onPressed: selection.isPicking ? null : notifier.pickMedia,
-          icon: const Icon(Icons.photo_library_outlined, size: 18),
-          label: const Text('Photos & Videos'),
-        ),
-        OutlinedButton.icon(
-          onPressed: selection.isPicking ? null : notifier.pickFolder,
-          icon: const Icon(Icons.folder_outlined, size: 18),
-          label: const Text('Folder'),
-        ),
-      ],
-    );
+    final folderSummaries = _summarizeFolders(selection);
 
-    Widget dropZoneBody = Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDragging ? AppColors.softMint : AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDragging ? AppColors.primary : AppColors.border,
-          width: isDragging ? 1.8 : 1,
-        ),
-      ),
+    Widget filesSurface = AppSurface(
+      color: isDragging ? AppColors.softMint : AppColors.surface,
+      borderColor: isDragging ? AppColors.primary : AppColors.border,
+      padding: const EdgeInsets.all(14),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          pickerControls,
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.icon(
+                onPressed: selection.isPicking ? null : notifier.pickFiles,
+                icon: const Icon(Icons.insert_drive_file_outlined, size: 16),
+                label: const Text('Browse Files'),
+              ),
+              FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.softMint,
+                  foregroundColor: AppColors.deepForest,
+                ),
+                onPressed: selection.isPicking ? null : notifier.pickMedia,
+                icon: const Icon(Icons.photo_library_outlined, size: 16),
+                label: const Text('Photos & Videos'),
+              ),
+              FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.surfaceSubtle,
+                  foregroundColor: AppColors.textPrimary,
+                ),
+                onPressed: selection.isPicking ? null : notifier.pickFolder,
+                icon: const Icon(Icons.folder_outlined, size: 16),
+                label: const Text('Select Folder'),
+              ),
+            ],
+          ),
           if (isWindows) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(
-              'Tip: You can also drag and drop files or folders directly from File Explorer.',
+              'Drag and drop files or folders here from File Explorer.',
               style: textTheme.bodySmall,
             ),
           ],
           if (selection.errorMessage != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(
               selection.errorMessage!,
               style: textTheme.bodySmall?.copyWith(color: AppColors.error),
             ),
           ],
           if (selection.skippedCount > 0) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             Text(
               '${selection.skippedCount} unreadable item(s) or symlinks were skipped.',
               style: textTheme.bodySmall?.copyWith(color: AppColors.warning),
             ),
           ],
           if (selection.isPicking) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             const LinearProgressIndicator(),
           ],
           if (!selection.isEmpty) ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: 12),
             const Divider(),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    '${selection.totalFiles} file(s)'
-                    '${selection.directoryPaths.isNotEmpty ? " in ${selection.directoryPaths.length} folder(s)" : ""}'
-                    ' • ${Formatters.formatBytes(selection.totalBytes)}',
+                    '${selection.totalFiles} ${selection.totalFiles == 1 ? "item" : "items"} • ${Formatters.formatBytes(selection.totalBytes)}',
                     style: textTheme.titleSmall,
                   ),
                 ),
                 TextButton(
                   onPressed: notifier.clear,
-                  child: const Text('Clear'),
+                  child: const Text('Clear all'),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            if (folderSummaries.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final folder in folderSummaries)
+                    Chip(
+                      avatar: const Icon(
+                        Icons.folder_rounded,
+                        size: 15,
+                        color: AppColors.primary,
+                      ),
+                      label: Text('${folder.name} (${folder.count} files)'),
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 6),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 340),
+              constraints: const BoxConstraints(maxHeight: 280),
               child: ListView.separated(
                 shrinkWrap: true,
                 itemCount: selection.sources.length,
@@ -520,7 +696,7 @@ class _SelectionPane extends ConsumerWidget {
     );
 
     if (isWindows) {
-      dropZoneBody = DropTarget(
+      filesSurface = DropTarget(
         onDragEntered: (_) => onDragChanged(true),
         onDragExited: (_) => onDragChanged(false),
         onDragDone: (details) {
@@ -531,23 +707,42 @@ class _SelectionPane extends ConsumerWidget {
               .toList(growable: false);
           onDroppedPaths(paths);
         },
-        child: dropZoneBody,
+        child: filesSurface,
       );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(
-          title: '1. Select Items to Send',
-          subtitle: 'Pick any files, photos, videos, or folders.',
-        ),
-        const SizedBox(height: 12),
-        modeSelector,
-        const SizedBox(height: 14),
-        dropZoneBody,
+        header,
+        const SizedBox(height: AppSpacing.sm),
+        Align(alignment: Alignment.centerLeft, child: modeSelector),
+        const SizedBox(height: AppSpacing.sm),
+        filesSurface,
       ],
     );
+  }
+
+  List<({String name, int count})> _summarizeFolders(
+    SendSelectionState selection,
+  ) {
+    if (selection.directoryPaths.isEmpty) return const [];
+    final counts = <String, int>{};
+    for (final src in selection.sources) {
+      final parts = src.relativePath.split('/');
+      if (parts.length > 1) {
+        counts[parts.first] = (counts[parts.first] ?? 0) + 1;
+      }
+    }
+    if (counts.isEmpty) {
+      return [
+        for (final dir in selection.directoryPaths)
+          (name: dir.split('/').first, count: 0),
+      ];
+    }
+    return [
+      for (final entry in counts.entries) (name: entry.key, count: entry.value),
+    ];
   }
 }
 
@@ -561,11 +756,11 @@ class _SelectedFileRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
           _FilePreviewThumb(source: source),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,8 +783,9 @@ class _SelectedFileRow extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Remove item',
+            visualDensity: VisualDensity.compact,
             onPressed: onRemove,
-            icon: const Icon(Icons.close_rounded, size: 18),
+            icon: const Icon(Icons.close_rounded, size: 17),
           ),
         ],
       ),
@@ -609,9 +805,9 @@ class _FilePreviewThumb extends StatelessWidget {
       return ClipRRect(
         borderRadius: BorderRadius.circular(8),
         child: Image(
-          image: ResizeImage(FileImage(File(src.localPath)), width: 80),
-          width: 40,
-          height: 40,
+          image: ResizeImage(FileImage(File(src.localPath)), width: 72),
+          width: 34,
+          height: 34,
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => _fallbackIcon(),
         ),
@@ -628,8 +824,8 @@ class _FilePreviewThumb extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               child: Image.memory(
                 bytes,
-                width: 40,
-                height: 40,
+                width: 34,
+                height: 34,
                 fit: BoxFit.cover,
               ),
             );
@@ -652,18 +848,10 @@ class _FilePreviewThumb extends StatelessWidget {
   }
 
   Widget _fallbackIcon() {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: AppColors.softMint,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Icon(
-        Formatters.iconForFileName(source.name),
-        color: AppColors.primary,
-        size: 20,
-      ),
+    return AppIconBadge(
+      icon: Formatters.iconForFileName(source.name),
+      size: 34,
+      iconSize: 17,
     );
   }
 }
@@ -671,70 +859,56 @@ class _FilePreviewThumb extends StatelessWidget {
 class _RecipientsPane extends ConsumerWidget {
   const _RecipientsPane({
     required this.mode,
+    required this.session,
     required this.connectionAsync,
     required this.browserClients,
-    required this.hasSelection,
-    required this.isStarting,
-    required this.onSendToPeer,
-    required this.onSendToBrowser,
+    required this.selectedPeerId,
+    required this.selectedBrowserClientId,
+    required this.onSelectPeer,
+    required this.onSelectBrowser,
     required this.onToggleFavorite,
   });
 
   final _SendMode mode;
+  final LocalSessionState session;
   final AsyncValue<ConnectionManagerState> connectionAsync;
   final List<BrowserClientConnection> browserClients;
-  final bool hasSelection;
-  final bool isStarting;
-  final ValueChanged<PeerConnectionRecord> onSendToPeer;
-  final ValueChanged<BrowserClientConnection> onSendToBrowser;
+  final String? selectedPeerId;
+  final String? selectedBrowserClientId;
+  final ValueChanged<PeerConnectionRecord> onSelectPeer;
+  final ValueChanged<BrowserClientConnection> onSelectBrowser;
   final ValueChanged<String> onToggleFavorite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
+    final (lanLabel, lanTone) = SessionStatusUi.summarizeLan(session);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          title: '2. Choose Recipient',
-          subtitle: 'Tap Send on any nearby peer or connected browser.',
-          trailing: Wrap(
-            spacing: 4,
+          title: '2. Choose recipient',
+          subtitle: 'Select a nearby peer or browser session',
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
+              StatusPill(label: lanLabel, tone: lanTone),
+              const SizedBox(width: 4),
               IconButton(
-                tooltip: 'Browser Share',
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => Scaffold(
-                        appBar: AppBar(title: const Text('Browser Sharing')),
-                        body: const BrowserSharingScreen(),
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.language_rounded, size: 20),
-              ),
-              IconButton(
-                tooltip: 'Scan again',
+                tooltip: 'Refresh devices',
+                visualDensity: VisualDensity.compact,
                 onPressed: () => ref
                     .read(localSessionProvider.notifier)
                     .refreshNetworkAndAnnounce(),
-                icon: const Icon(Icons.refresh_rounded, size: 20),
+                icon: const Icon(Icons.refresh_rounded, size: 19),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.sm),
         if (browserClients.isNotEmpty) ...[
-          Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
+          AppSurface(
             child: ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -742,76 +916,52 @@ class _RecipientsPane extends ConsumerWidget {
               separatorBuilder: (_, _) => const Divider(),
               itemBuilder: (context, index) {
                 final client = browserClients[index];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
+                final selected = client.clientId == selectedBrowserClientId;
+                return ListTile(
+                  selected: selected,
+                  selectedTileColor: AppColors.softMint,
+                  leading: AppIconBadge(
+                    icon: DevicePlatform.web.icon,
+                    size: 36,
+                    iconSize: 18,
                   ),
-                  child: Row(
+                  title: Text(client.clientName, style: textTheme.titleSmall),
+                  subtitle: Text(
+                    'Browser • ${client.remoteIp}',
+                    style: textTheme.bodySmall,
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AppColors.softMint,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(
-                          DevicePlatform.web.icon,
-                          color: AppColors.primary,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              client.clientName,
-                              style: textTheme.titleSmall,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                            Row(
-                              children: [
-                                const StatusPill(
-                                  label: 'Web',
-                                  tone: StatusTone.active,
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    client.remoteIp,
-                                    style: textTheme.bodySmall,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      FilledButton(
-                        onPressed: (!hasSelection || isStarting)
-                            ? null
-                            : () => onSendToBrowser(client),
-                        child: const Text('Send'),
+                      const StatusPill(label: 'Web', tone: StatusTone.active),
+                      const SizedBox(width: 8),
+                      Icon(
+                        selected
+                            ? Icons.check_circle_rounded
+                            : Icons.radio_button_unchecked_rounded,
+                        color: selected
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                        size: 20,
                       ),
                     ],
                   ),
+                  onTap: () => onSelectBrowser(client),
                 );
               },
             ),
           ),
+          const SizedBox(height: AppSpacing.sm),
         ],
         connectionAsync.when(
-          loading: () => const Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
+          loading: () => const AppSurface(
+            padding: EdgeInsets.all(20),
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
           ),
-          error: (error, _) => Text('Error loading devices: $error'),
+          error: (error, _) => AppSurface(
+            padding: const EdgeInsets.all(14),
+            child: Text('Error loading devices: $error'),
+          ),
           data: (state) {
             final candidates = state.peers
                 .where(
@@ -820,84 +970,55 @@ class _RecipientsPane extends ConsumerWidget {
                 .toList(growable: false);
 
             if (candidates.isEmpty && browserClients.isEmpty) {
-              return Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Column(
-                  children: [
-                    const Icon(
-                      Icons.radar_rounded,
-                      size: 32,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'No nearby devices detected',
-                      style: textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Keep SimpleShare open on the receiving device, start Browser Sharing for Chrome/Edge, or connect via QR or Manual IP.',
-                      style: textTheme.bodySmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => Scaffold(
-                                  appBar: AppBar(
-                                    title: const Text('Browser Sharing'),
-                                  ),
-                                  body: const BrowserSharingScreen(),
-                                ),
-                              ),
-                            );
-                          },
-                          icon: const Icon(Icons.language_rounded, size: 17),
-                          label: const Text('Browser Share'),
+              return AppEmptyState(
+                icon: Icons.radar_rounded,
+                title: 'No recipient detected yet',
+                subtitle: mode == _SendMode.text
+                    ? 'Open SimpleShare on the target device, or connect via QR or Manual IP.'
+                    : 'Open SimpleShare on another device or pick a connection method below.',
+                actions: [
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => Scaffold(
+                            appBar: AppBar(
+                              title: const Text('Browser Sharing'),
+                            ),
+                            body: const BrowserSharingScreen(),
+                          ),
                         ),
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => Scaffold(
-                                  appBar: AppBar(
-                                    title: const Text('QR Pairing'),
-                                  ),
-                                  body: const QrPairingScreen(),
-                                ),
-                              ),
-                            );
-                          },
-                          icon: const Icon(Icons.qr_code_2_rounded, size: 17),
-                          label: const Text('QR Pair'),
+                      );
+                    },
+                    icon: const Icon(Icons.language_rounded, size: 16),
+                    label: const Text('Browser Share'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => Scaffold(
+                            appBar: AppBar(title: const Text('QR Pairing')),
+                            body: const QrPairingScreen(),
+                          ),
                         ),
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const ManualConnectionScreen(),
-                              ),
-                            );
-                          },
-                          icon: const Icon(Icons.dialpad_rounded, size: 17),
-                          label: const Text('Manual IP'),
+                      );
+                    },
+                    icon: const Icon(Icons.qr_code_2_rounded, size: 16),
+                    label: const Text('QR Pair'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ManualConnectionScreen(),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      );
+                    },
+                    icon: const Icon(Icons.dialpad_rounded, size: 16),
+                    label: const Text('Manual IP'),
+                  ),
+                ],
               );
             }
 
@@ -905,12 +1026,7 @@ class _RecipientsPane extends ConsumerWidget {
               return const SizedBox.shrink();
             }
 
-            return Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
-              ),
+            return AppSurface(
               child: ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -918,95 +1034,78 @@ class _RecipientsPane extends ConsumerWidget {
                 separatorBuilder: (_, _) => const Divider(),
                 itemBuilder: (context, index) {
                   final peer = candidates[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
+                  final selected = peer.deviceId == selectedPeerId;
+                  return ListTile(
+                    selected: selected,
+                    selectedTileColor: AppColors.softMint,
+                    leading: AppIconBadge(
+                      icon: peer.platform.icon,
+                      size: 36,
+                      iconSize: 18,
                     ),
-                    child: Row(
+                    title: Row(
                       children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.softMint,
-                            borderRadius: BorderRadius.circular(10),
+                        if (peer.isFavorite) ...[
+                          const Icon(
+                            Icons.star_rounded,
+                            size: 15,
+                            color: AppColors.warning,
                           ),
-                          child: Icon(
-                            peer.platform.icon,
-                            color: AppColors.primary,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  if (peer.isFavorite) ...[
-                                    const Icon(
-                                      Icons.star_rounded,
-                                      size: 16,
-                                      color: AppColors.warning,
-                                    ),
-                                    const SizedBox(width: 4),
-                                  ],
-                                  Flexible(
-                                    child: Text(
-                                      peer.displayLabel,
-                                      style: textTheme.titleSmall,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Row(
-                                children: [
-                                  ConnectionStatusBadge(status: peer.status),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Text(
-                                      peer.lastUsedAt != null
-                                          ? '${peer.ipAddress} • Recent'
-                                          : peer.ipAddress,
-                                      style: textTheme.bodySmall,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                          const SizedBox(width: 4),
+                        ],
+                        Flexible(
+                          child: Text(
+                            peer.displayLabel,
+                            style: textTheme.titleSmall,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                      ],
+                    ),
+                    subtitle: Row(
+                      children: [
+                        ConnectionStatusBadge(status: peer.status),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            '${peer.platform.displayName} • ${peer.ipAddress}',
+                            style: textTheme.bodySmall,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         IconButton(
                           tooltip: peer.isFavorite
                               ? 'Unfavorite'
                               : 'Add to favorites',
+                          visualDensity: VisualDensity.compact,
                           onPressed: () => onToggleFavorite(peer.deviceId),
                           icon: Icon(
                             peer.isFavorite
                                 ? Icons.star_rounded
                                 : Icons.star_outline_rounded,
-                            size: 20,
+                            size: 18,
                             color: peer.isFavorite
                                 ? AppColors.warning
                                 : AppColors.textSecondary,
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        FilledButton(
-                          onPressed: (!hasSelection || isStarting)
-                              ? null
-                              : () => onSendToPeer(peer),
-                          child: Text(
-                            mode == _SendMode.text ? 'Send Text' : 'Send',
-                          ),
+                        Icon(
+                          selected
+                              ? Icons.check_circle_rounded
+                              : Icons.radio_button_unchecked_rounded,
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                          size: 20,
                         ),
                       ],
                     ),
+                    onTap: () => onSelectPeer(peer),
                   );
                 },
               ),

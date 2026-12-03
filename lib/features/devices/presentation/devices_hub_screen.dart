@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:simpleshare/app/theme/app_colors.dart';
+import 'package:simpleshare/app/theme/app_spacing.dart';
 import 'package:simpleshare/features/browser_sharing/presentation/browser_sharing_screen.dart';
 import 'package:simpleshare/features/connections/presentation/connected_devices_screen.dart';
 import 'package:simpleshare/features/discovery/presentation/nearby_devices_screen.dart';
@@ -7,7 +8,7 @@ import 'package:simpleshare/features/pairing/presentation/qr_pairing_screen.dart
 
 enum _DevicesSection { nearby, connected, qrPair, webShare }
 
-/// Unified Devices hub providing Nearby Discovery, Connected/Paired devices,
+/// Unified Devices hub providing Nearby Discovery, Paired devices,
 /// QR Pairing, and Browser Sharing.
 class DevicesHubScreen extends StatefulWidget {
   const DevicesHubScreen({super.key});
@@ -23,52 +24,48 @@ class _DevicesHubScreenState extends State<DevicesHubScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SegmentedButton<_DevicesSection>(
-              showSelectedIcon: false,
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty.resolveWith((states) {
-                  if (states.contains(WidgetState.selected)) {
-                    return AppColors.softMint;
-                  }
-                  return AppColors.surface;
-                }),
-                foregroundColor: WidgetStateProperty.resolveWith((states) {
-                  if (states.contains(WidgetState.selected)) {
-                    return AppColors.deepForest;
-                  }
-                  return AppColors.textSecondary;
-                }),
+        Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(bottom: BorderSide(color: AppColors.border)),
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          child: Center(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SegmentedButton<_DevicesSection>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(
+                    value: _DevicesSection.nearby,
+                    label: Text('Nearby'),
+                    icon: Icon(Icons.radar_rounded, size: 16),
+                  ),
+                  ButtonSegment(
+                    value: _DevicesSection.connected,
+                    label: Text('Paired'),
+                    icon: Icon(Icons.link_rounded, size: 16),
+                  ),
+                  ButtonSegment(
+                    value: _DevicesSection.qrPair,
+                    label: Text('QR Pair'),
+                    icon: Icon(Icons.qr_code_2_rounded, size: 16),
+                  ),
+                  ButtonSegment(
+                    value: _DevicesSection.webShare,
+                    label: Text('Web Share'),
+                    icon: Icon(Icons.language_rounded, size: 16),
+                  ),
+                ],
+                selected: <_DevicesSection>{_section},
+                onSelectionChanged: (values) {
+                  setState(() => _section = values.first);
+                },
               ),
-              segments: const [
-                ButtonSegment(
-                  value: _DevicesSection.nearby,
-                  label: Text('Nearby'),
-                  icon: Icon(Icons.radar_rounded, size: 17),
-                ),
-                ButtonSegment(
-                  value: _DevicesSection.connected,
-                  label: Text('Paired'),
-                  icon: Icon(Icons.link_rounded, size: 17),
-                ),
-                ButtonSegment(
-                  value: _DevicesSection.qrPair,
-                  label: Text('QR Pair'),
-                  icon: Icon(Icons.qr_code_2_rounded, size: 17),
-                ),
-                ButtonSegment(
-                  value: _DevicesSection.webShare,
-                  label: Text('Web Share'),
-                  icon: Icon(Icons.language_rounded, size: 17),
-                ),
-              ],
-              selected: <_DevicesSection>{_section},
-              onSelectionChanged: (values) {
-                setState(() => _section = values.first);
-              },
             ),
           ),
         ),

@@ -3,18 +3,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:simpleshare/app/providers/core_providers.dart';
 import 'package:simpleshare/app/router.dart';
 import 'package:simpleshare/app/theme/app_colors.dart';
+import 'package:simpleshare/app/theme/app_spacing.dart';
 import 'package:simpleshare/core/constants/app_constants.dart';
 import 'package:simpleshare/core/transfer/transfer_progress.dart';
 import 'package:simpleshare/features/browser_sharing/presentation/browser_sharing_screen.dart';
 import 'package:simpleshare/features/connections/domain/connection_record.dart';
 import 'package:simpleshare/features/connections/presentation/connection_provider.dart';
+import 'package:simpleshare/features/connections/presentation/manual_connection_screen.dart';
 import 'package:simpleshare/features/devices/device_identity_provider.dart';
 import 'package:simpleshare/features/devices/edit_device_name_dialog.dart';
 import 'package:simpleshare/features/devices/presentation/device_details_screen.dart';
+import 'package:simpleshare/features/pairing/presentation/qr_pairing_screen.dart';
 import 'package:simpleshare/features/settings/settings_screen.dart';
 import 'package:simpleshare/features/transfers/presentation/active_transfer_screen.dart';
 import 'package:simpleshare/shared/extensions/device_platform_ui.dart';
 import 'package:simpleshare/shared/models/device_identity.dart';
+import 'package:simpleshare/shared/utils/session_status_ui.dart';
+import 'package:simpleshare/shared/widgets/app_surface.dart';
 import 'package:simpleshare/shared/widgets/brand_logo.dart';
 import 'package:simpleshare/shared/widgets/connection_status_badge.dart';
 import 'package:simpleshare/shared/widgets/section_header.dart';
@@ -30,104 +35,138 @@ class HomeScreen extends ConsumerWidget {
     final identityAsync = ref.watch(deviceIdentityProvider);
     final session = ref.watch(localSessionProvider);
     final connectionAsync = ref.watch(connectionStateProvider);
+    final transferState = ref.watch(transferManagerStateProvider).asData?.value;
     final activeTransfers =
-        ref.watch(transferManagerStateProvider).asData?.value.activeSessions ??
-        const <TransferSessionState>[];
+        transferState?.activeSessions ?? const <TransferSessionState>[];
+    final receivingEnabled = transferState?.receivingEnabled ?? true;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 780;
-        final horizontalPadding = isWide ? 32.0 : 18.0;
+    return AppPageScrollView(
+      onRefresh: () =>
+          ref.read(localSessionProvider.notifier).refreshNetworkAndAnnounce(),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 700;
 
-        return RefreshIndicator(
-          color: AppColors.primary,
-          onRefresh: () => ref
-              .read(localSessionProvider.notifier)
-              .refreshNetworkAndAnnounce(),
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(
-              horizontal: horizontalPadding,
-              vertical: 24,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _BrandHeader(
-                      session: session,
-                      onOpenSettings: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => Scaffold(
-                              appBar: AppBar(title: const Text('Settings')),
-                              body: const SettingsScreen(),
-                            ),
-                          ),
-                        );
-                      },
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _CompactHeader(
+                session: session,
+                onOpenSettings: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => Scaffold(
+                        appBar: AppBar(title: const Text('Settings')),
+                        body: const SettingsScreen(),
+                      ),
                     ),
-                    const SizedBox(height: 20),
-                    if (activeTransfers.isNotEmpty) ...[
-                      _ActiveTransferBanner(session: activeTransfers.first),
-                      const SizedBox(height: 16),
-                    ],
-                    if (isWide)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (activeTransfers.isNotEmpty) ...[
+                _ActiveTransferStrip(session: activeTransfers.first),
+                const SizedBox(height: AppSpacing.md),
+              ],
+              if (isWide)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 6,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            flex: 6,
-                            child: _IdentityCard(
-                              identityAsync: identityAsync,
-                              session: session,
-                            ),
+                          _QuickActionsRow(
+                            session: session,
+                            receivingEnabled: receivingEnabled,
+                            onSendTap: () => onNavigate(AppDestination.send),
+                            onReceiveTap: () =>
+                                onNavigate(AppDestination.receive),
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            flex: 5,
-                            child: _QuickActionsCard(onNavigate: onNavigate),
+                          const SizedBox(height: AppSpacing.sm),
+                          _BrowserSharingTile(
+                            onTap: () => _openBrowserSharing(context),
                           ),
                         ],
-                      )
-                    else ...[
-                      _IdentityCard(
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      flex: 5,
+                      child: _ThisDeviceCard(
                         identityAsync: identityAsync,
                         session: session,
                       ),
-                      const SizedBox(height: 16),
-                      _QuickActionsCard(onNavigate: onNavigate),
-                    ],
-                    const SizedBox(height: 24),
-                    SectionHeader(
-                      title: 'Nearby Devices',
-                      subtitle: 'Tap a peer to view details or pair',
-                      trailing: TextButton.icon(
-                        onPressed: () => onNavigate(AppDestination.devices),
-                        icon: const Icon(Icons.radar_rounded, size: 18),
-                        label: const Text('All Devices'),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _NearbyPreview(
-                      connectionAsync: connectionAsync,
-                      onOpenDiscovery: () => onNavigate(AppDestination.devices),
                     ),
                   ],
+                )
+              else ...[
+                _QuickActionsRow(
+                  session: session,
+                  receivingEnabled: receivingEnabled,
+                  onSendTap: () => onNavigate(AppDestination.send),
+                  onReceiveTap: () => onNavigate(AppDestination.receive),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _BrowserSharingTile(onTap: () => _openBrowserSharing(context)),
+                const SizedBox(height: AppSpacing.sm),
+                _ThisDeviceCard(identityAsync: identityAsync, session: session),
+              ],
+              const SizedBox(height: AppSpacing.lg),
+              SectionHeader(
+                title: 'Nearby Devices',
+                subtitle: 'Tap a device to view details and pair',
+                trailing: TextButton.icon(
+                  onPressed: () => onNavigate(AppDestination.devices),
+                  icon: const Icon(Icons.radar_rounded, size: 17),
+                  label: const Text('All Devices'),
                 ),
               ),
-            ),
-          ),
-        );
-      },
+              const SizedBox(height: AppSpacing.xs),
+              _NearbyDevicesList(
+                connectionAsync: connectionAsync,
+                onOpenQr: () => _openQrPairing(context),
+                onOpenManual: () => _openManualConnect(context),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  void _openBrowserSharing(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: const Text('SimpleShare Web')),
+          body: const BrowserSharingScreen(),
+        ),
+      ),
+    );
+  }
+
+  void _openQrPairing(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: const Text('QR Pairing')),
+          body: const QrPairingScreen(),
+        ),
+      ),
+    );
+  }
+
+  void _openManualConnect(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ManualConnectionScreen()),
     );
   }
 }
 
-class _BrandHeader extends StatelessWidget {
-  const _BrandHeader({required this.session, required this.onOpenSettings});
+class _CompactHeader extends StatelessWidget {
+  const _CompactHeader({required this.session, required this.onOpenSettings});
 
   final LocalSessionState session;
   final VoidCallback onOpenSettings;
@@ -135,49 +174,45 @@ class _BrandHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final (label, tone) = _statusForSession(session);
+    final (label, tone) = SessionStatusUi.summarizeLan(session);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const BrandLogo(size: 44, borderRadius: 12),
-        const SizedBox(width: 14),
+        const BrandLogo(size: 38, borderRadius: 10),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppConstants.appName, style: textTheme.headlineSmall),
-              Text(AppConstants.tagline, style: textTheme.bodySmall),
+              Text(AppConstants.appName, style: textTheme.titleLarge),
+              Text(
+                AppConstants.tagline,
+                style: textTheme.bodySmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ],
           ),
         ),
-        const SizedBox(width: 8),
-        StatusPill(label: label, tone: tone),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpacing.xs),
+        Flexible(
+          child: StatusPill(label: label, tone: tone),
+        ),
+        const SizedBox(width: 2),
         IconButton(
           tooltip: 'Settings',
+          visualDensity: VisualDensity.compact,
           onPressed: onOpenSettings,
-          icon: const Icon(Icons.settings_outlined, size: 22),
+          icon: const Icon(Icons.settings_outlined, size: 20),
         ),
       ],
     );
   }
-
-  (String, StatusTone) _statusForSession(LocalSessionState session) {
-    if (session.isStarting) return ('Starting...', StatusTone.neutral);
-    if (session.errorMessage != null && !session.isHttpRunning) {
-      return ('Offline', StatusTone.error);
-    }
-    if (session.interfaces.isEmpty) return ('No LAN', StatusTone.warning);
-    if (session.isHttpRunning && session.isDiscoveryRunning) {
-      return ('Ready on LAN', StatusTone.active);
-    }
-    return ('Partial', StatusTone.warning);
-  }
 }
 
-class _ActiveTransferBanner extends StatelessWidget {
-  const _ActiveTransferBanner({required this.session});
+class _ActiveTransferStrip extends StatelessWidget {
+  const _ActiveTransferStrip({required this.session});
 
   final TransferSessionState session;
 
@@ -185,10 +220,11 @@ class _ActiveTransferBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final isOut = session.direction == TransferDirection.outgoing;
-    return Card(
+    return Material(
       color: AppColors.softMint,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -197,12 +233,20 @@ class _ActiveTransferBanner extends StatelessWidget {
             ),
           );
         },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            border: Border.all(color: AppColors.borderStrong),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Row(
             children: [
-              const Icon(Icons.swap_horiz_rounded, color: AppColors.primary),
-              const SizedBox(width: 12),
+              const Icon(
+                Icons.swap_horiz_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,6 +256,8 @@ class _ActiveTransferBanner extends StatelessWidget {
                       style: textTheme.titleSmall?.copyWith(
                         color: AppColors.deepForest,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       '${session.completedFiles}/${session.totalFiles} files • ${session.percentage}%',
@@ -224,6 +270,7 @@ class _ActiveTransferBanner extends StatelessWidget {
                 'View',
                 style: TextStyle(
                   color: AppColors.primary,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -235,193 +282,57 @@ class _ActiveTransferBanner extends StatelessWidget {
   }
 }
 
-class _IdentityCard extends ConsumerWidget {
-  const _IdentityCard({required this.identityAsync, required this.session});
+class _QuickActionsRow extends StatelessWidget {
+  const _QuickActionsRow({
+    required this.session,
+    required this.receivingEnabled,
+    required this.onSendTap,
+    required this.onReceiveTap,
+  });
 
-  final AsyncValue<DeviceIdentity> identityAsync;
   final LocalSessionState session;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: identityAsync.when(
-          loading: () => const SizedBox(
-            height: 108,
-            child: Center(child: CircularProgressIndicator()),
-          ),
-          error: (error, _) => Text('Failed to load device identity: $error'),
-          data: (identity) {
-            final primary = session.primaryInterface;
-            final addressSummary = primary != null && session.httpPort != null
-                ? '${primary.address}:${session.httpPort}'
-                : session.httpPort != null
-                ? 'Port ${session.httpPort}'
-                : 'Server offline';
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppColors.softMint,
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Icon(
-                        identity.platform.icon,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            identity.deviceName,
-                            style: textTheme.titleMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${identity.platform.displayName} • Protocol v${identity.protocolVersion}',
-                            style: textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Rename device',
-                      onPressed: () => showEditDeviceNameDialog(
-                        context,
-                        ref,
-                        identity.deviceName,
-                      ),
-                      icon: const Icon(Icons.edit_outlined, size: 20),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Divider(),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Icon(
-                      primary?.kind.icon ?? Icons.lan_outlined,
-                      size: 17,
-                      color: AppColors.textSecondary,
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        primary?.kind.label ?? 'Local Network',
-                        style: textTheme.bodySmall,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        addressSummary,
-                        textAlign: TextAlign.end,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickActionsCard extends StatelessWidget {
-  const _QuickActionsCard({required this.onNavigate});
-
-  final ValueChanged<AppDestination> onNavigate;
+  final bool receivingEnabled;
+  final VoidCallback onSendTap;
+  final VoidCallback onReceiveTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final (rxStatus, _) = SessionStatusUi.summarizeReceiver(
+      session: session,
+      receivingEnabled: receivingEnabled,
+    );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Quick Actions', style: textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(
-              'Send files directly or keep this device ready to receive.',
-              style: textTheme.bodySmall,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _QuickActionTile(
+              icon: Icons.upload_rounded,
+              title: 'Send',
+              subtitle: 'Files, folders or text',
+              isPrimary: true,
+              onTap: onSendTap,
             ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: _ActionTile(
-                    icon: Icons.arrow_upward_rounded,
-                    title: 'Send',
-                    subtitle: 'Pick files',
-                    isPrimary: true,
-                    onTap: () => onNavigate(AppDestination.send),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _ActionTile(
-                    icon: Icons.arrow_downward_rounded,
-                    title: 'Receive',
-                    subtitle: 'Ready status',
-                    isPrimary: false,
-                    onTap: () => onNavigate(AppDestination.receive),
-                  ),
-                ),
-              ],
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: _QuickActionTile(
+              icon: Icons.download_rounded,
+              title: 'Receive',
+              subtitle: rxStatus,
+              isPrimary: false,
+              onTap: onReceiveTap,
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => Scaffold(
-                        appBar: AppBar(title: const Text('Browser Sharing')),
-                        body: const BrowserSharingScreen(),
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.language_rounded, size: 18),
-                label: const Text('Share via Browser (SimpleShare Web)'),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
+class _QuickActionTile extends StatelessWidget {
+  const _QuickActionTile({
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -437,41 +348,67 @@ class _ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = isPrimary ? AppColors.primary : AppColors.softMint;
-    final fg = isPrimary ? Colors.white : AppColors.deepForest;
+    final bg = isPrimary ? AppColors.primary : AppColors.surface;
+    final borderColor = isPrimary ? AppColors.primary : AppColors.borderStrong;
+    final iconBg = isPrimary
+        ? Colors.white.withValues(alpha: 0.16)
+        : AppColors.softMint;
+    final fg = isPrimary ? Colors.white : AppColors.textPrimary;
+    final iconFg = isPrimary ? Colors.white : AppColors.primary;
     final subFg = isPrimary
         ? Colors.white.withValues(alpha: 0.85)
         : AppColors.textSecondary;
 
     return Material(
       color: bg,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            border: Border.all(color: borderColor),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, color: fg, size: 22),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                style: TextStyle(
-                  color: fg,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(9),
                 ),
+                child: Icon(icon, color: iconFg, size: 19),
               ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  color: subFg,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
+              const SizedBox(height: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: fg,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.1,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: subFg,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
             ],
           ),
@@ -481,75 +418,224 @@ class _ActionTile extends StatelessWidget {
   }
 }
 
-class _NearbyPreview extends StatelessWidget {
-  const _NearbyPreview({
+class _BrowserSharingTile extends StatelessWidget {
+  const _BrowserSharingTile({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            border: Border.all(color: AppColors.border),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          child: Row(
+            children: [
+              const AppIconBadge(
+                icon: Icons.language_rounded,
+                size: 34,
+                iconSize: 18,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('SimpleShare Web', style: textTheme.titleSmall),
+                    Text(
+                      'Share via browser using a local QR code',
+                      style: textTheme.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Open',
+                style: textTheme.labelMedium?.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 2),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: AppColors.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThisDeviceCard extends ConsumerWidget {
+  const _ThisDeviceCard({required this.identityAsync, required this.session});
+
+  final AsyncValue<DeviceIdentity> identityAsync;
+  final LocalSessionState session;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return AppSurface(
+      padding: const EdgeInsets.all(14),
+      child: identityAsync.when(
+        loading: () => const SizedBox(
+          height: 68,
+          child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        ),
+        error: (error, _) => Text('Device info error: $error'),
+        data: (identity) {
+          final primary = session.primaryInterface;
+          final endpointText = primary != null && session.httpPort != null
+              ? '${primary.address}:${session.httpPort}'
+              : session.httpPort != null
+              ? 'Port ${session.httpPort} (waiting for LAN)'
+              : 'Server offline';
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  AppIconBadge(
+                    icon: identity.platform.icon,
+                    size: 36,
+                    iconSize: 18,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          identity.deviceName,
+                          style: textTheme.titleSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          '${identity.platform.displayName} • Protocol v${identity.protocolVersion}',
+                          style: textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Edit device name',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => showEditDeviceNameDialog(
+                      context,
+                      ref,
+                      identity.deviceName,
+                    ),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const Divider(),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(
+                    primary?.kind.icon ?? Icons.lan_outlined,
+                    size: 15,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      primary?.kind.label ?? 'Network unavailable',
+                      style: textTheme.bodySmall,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      endpointText,
+                      textAlign: TextAlign.end,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _NearbyDevicesList extends StatelessWidget {
+  const _NearbyDevicesList({
     required this.connectionAsync,
-    required this.onOpenDiscovery,
+    required this.onOpenQr,
+    required this.onOpenManual,
   });
 
   final AsyncValue<ConnectionManagerState> connectionAsync;
-  final VoidCallback onOpenDiscovery;
+  final VoidCallback onOpenQr;
+  final VoidCallback onOpenManual;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
     return connectionAsync.when(
-      loading: () => const Card(
-        child: Padding(
-          padding: EdgeInsets.all(28),
-          child: Center(child: CircularProgressIndicator()),
-        ),
+      loading: () => const AppSurface(
+        padding: EdgeInsets.all(20),
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
       ),
-      error: (error, _) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Text('Discovery error: $error'),
-        ),
+      error: (error, _) => AppSurface(
+        padding: const EdgeInsets.all(14),
+        child: Text('Discovery error: $error'),
       ),
       data: (state) {
         final nearby = state.nearbyPeers;
         if (nearby.isEmpty) {
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
-              child: Column(
-                children: [
-                  const Icon(
-                    Icons.devices_rounded,
-                    color: AppColors.primary,
-                    size: 32,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'No nearby devices detected yet',
-                    style: textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Open SimpleShare on another device on the same local network or connect from Devices.',
-                    style: textTheme.bodySmall,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 14),
-                  OutlinedButton.icon(
-                    onPressed: onOpenDiscovery,
-                    icon: const Icon(Icons.radar_rounded, size: 17),
-                    label: const Text('Open Devices'),
-                  ),
-                ],
+          return AppEmptyState(
+            icon: Icons.radar_rounded,
+            title: 'No nearby devices yet',
+            subtitle:
+                'Open SimpleShare on another device on the same local network, or connect directly.',
+            actions: [
+              OutlinedButton.icon(
+                onPressed: onOpenQr,
+                icon: const Icon(Icons.qr_code_2_rounded, size: 16),
+                label: const Text('QR Pair'),
               ),
-            ),
+              OutlinedButton.icon(
+                onPressed: onOpenManual,
+                icon: const Icon(Icons.dialpad_rounded, size: 16),
+                label: const Text('Manual IP'),
+              ),
+            ],
           );
         }
 
-        final preview = nearby.take(4).toList(growable: false);
-        return Container(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-          ),
+        final preview = nearby.take(5).toList(growable: false);
+        return AppSurface(
           child: ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -558,15 +644,33 @@ class _NearbyPreview extends StatelessWidget {
             itemBuilder: (context, index) {
               final peer = preview[index];
               return ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
+                leading: AppIconBadge(
+                  icon: peer.platform.icon,
+                  size: 36,
+                  iconSize: 18,
                 ),
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.softMint,
-                  child: Icon(peer.platform.icon, color: AppColors.primary),
+                title: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        peer.displayLabel,
+                        style: textTheme.titleSmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: peer.isNearby
+                            ? AppColors.success
+                            : AppColors.textSecondary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
                 ),
-                title: Text(peer.deviceName, style: textTheme.titleSmall),
                 subtitle: Text(
                   '${peer.platform.displayName} • ${peer.endpointLabel}',
                   style: textTheme.bodySmall,

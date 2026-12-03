@@ -10,15 +10,33 @@ import 'package:simpleshare/core/transfer/transfer_manager.dart';
 import 'package:simpleshare/features/browser_sharing/domain/browser_session.dart';
 import 'package:simpleshare/features/connections/domain/connection_record.dart';
 import 'package:simpleshare/features/connections/presentation/connection_provider.dart';
+import 'package:simpleshare/features/pairing/domain/pairing_models.dart';
+import 'package:simpleshare/shared/models/device_platform.dart';
+import 'package:simpleshare/shared/models/network_interface_info.dart';
 
 class _TestSessionNotifier extends LocalSessionNotifier {
+  _TestSessionNotifier({this.customState});
+
+  final LocalSessionState? customState;
+
   @override
-  LocalSessionState build() => const LocalSessionState(
-    isStarting: false,
-    isHttpRunning: true,
-    httpPort: 45821,
-    isDiscoveryRunning: true,
-  );
+  LocalSessionState build() =>
+      customState ??
+      const LocalSessionState(
+        isStarting: false,
+        isHttpRunning: true,
+        httpPort: 45821,
+        isDiscoveryRunning: true,
+        interfaces: <NetworkInterfaceInfo>[
+          NetworkInterfaceInfo(
+            name: 'Wi-Fi',
+            address: '192.168.1.42',
+            kind: NetworkConnectionKind.wifi,
+            isPrivate: true,
+            priority: 100,
+          ),
+        ],
+      );
 }
 
 class _NoopLockManager implements MulticastLockManager {
@@ -33,7 +51,12 @@ class _NoopLockManager implements MulticastLockManager {
 }
 
 void main() {
-  Future<void> pumpResponsiveShell(WidgetTester tester, Size size) async {
+  Future<void> pumpResponsiveShell(
+    WidgetTester tester,
+    Size size, {
+    LocalSessionState? sessionState,
+    ConnectionManagerState? connectionState,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
@@ -46,14 +69,16 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
-          localSessionProvider.overrideWith(_TestSessionNotifier.new),
+          localSessionProvider.overrideWith(
+            () => _TestSessionNotifier(customState: sessionState),
+          ),
           multicastLockManagerProvider.overrideWithValue(_NoopLockManager()),
           networkInterfaceServiceProvider.overrideWithValue(
             NetworkInterfaceService(interfaceLister: () async => const []),
           ),
           connectionStateProvider.overrideWith(
             (ref) => Stream<ConnectionManagerState>.value(
-              const ConnectionManagerState(),
+              connectionState ?? const ConnectionManagerState(),
             ),
           ),
           transferManagerStateProvider.overrideWith(
@@ -82,10 +107,31 @@ void main() {
     await pumpResponsiveShell(tester, const Size(390, 844));
 
     expect(find.text('SimpleShare'), findsOneWidget);
+    expect(find.text('Ready'), findsOneWidget);
     expect(find.text('Send'), findsWidgets);
     expect(find.text('Receive'), findsWidgets);
+    expect(find.text('SimpleShare Web'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders compact phone 360x740 without overflow', (tester) async {
+    await pumpResponsiveShell(
+      tester,
+      const Size(360, 740),
+      sessionState: const LocalSessionState(
+        isStarting: false,
+        isHttpRunning: true,
+        httpPort: 45821,
+        isDiscoveryRunning: true,
+        interfaces: <NetworkInterfaceInfo>[],
+      ),
+    );
+
+    expect(find.text('Network unavailable'), findsWidgets);
+    expect(find.text('Ready'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('renders desktop layout with NavigationRail on wide viewport', (
@@ -96,6 +142,7 @@ void main() {
     expect(find.text('SimpleShare'), findsOneWidget);
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('renders tablet layout with NavigationRail at 768px width', (
@@ -106,5 +153,86 @@ void main() {
     expect(find.text('SimpleShare'), findsOneWidget);
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+    expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Send screen shows 2-step flow, 3 file actions, and validates recipient + payload',
+    (tester) async {
+      final peer = PeerConnectionRecord(
+        deviceId: 'peer-pixel-8',
+        deviceName: 'Pixel 8',
+        platform: DevicePlatform.android,
+        ipAddress: '192.168.1.77',
+        httpPort: 45821,
+        capabilities: const <String>['file-transfer'],
+        status: ConnectionStatus.connected,
+        connectionMethod: ConnectionMethod.qr,
+        isPaired: true,
+        isNearby: true,
+        lastSeenAt: DateTime.utc(2026, 12, 3, 18, 0),
+      );
+
+      await pumpResponsiveShell(
+        tester,
+        const Size(1200, 800),
+        connectionState: ConnectionManagerState(
+          peers: <PeerConnectionRecord>[peer],
+        ),
+      );
+
+      // Navigate to Send via NavigationRail
+      await tester.tap(find.text('Send').first);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('1. Select what to share'), findsOneWidget);
+      expect(find.text('Browse Files'), findsOneWidget);
+      expect(find.text('Photos & Videos'), findsOneWidget);
+      expect(find.text('Select Folder'), findsOneWidget);
+      expect(find.text('2. Choose recipient'), findsOneWidget);
+      expect(find.text('Pixel 8'), findsOneWidget);
+
+      // Switch to Text / Link and confirm Send CTA stays disabled until BOTH payload + recipient exist
+      await tester.tap(find.text('Text / Link'));
+      await tester.pump(const Duration(milliseconds: 200));
+
+      final disabledSendFinder = find.widgetWithText(FilledButton, 'Send');
+      expect(tester.widget<FilledButton>(disabledSendFinder).onPressed, isNull);
+
+      await tester.enterText(
+        find.byType(TextField).first,
+        'https://simpleshare.local/test',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Pixel 8'));
+      await tester.pump();
+
+      final enabledSendFinder = find.widgetWithText(
+        FilledButton,
+        'Send (1 text snippet)',
+      );
+      expect(enabledSendFinder, findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(enabledSendFinder).onPressed,
+        isNotNull,
+      );
+
+      // Verify Receive, Devices, and History tabs render cleanly with zero exceptions
+      await tester.tap(find.text('Receive').first);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Receive Files'), findsOneWidget);
+
+      await tester.tap(find.text('Devices').first);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(
+        find.text('Scanning local subnet for SimpleShare peers'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('History').first);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Transfer History'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

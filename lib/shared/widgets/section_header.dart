@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:simpleshare/app/theme/app_colors.dart';
 
-/// Consistent section header with optional trailing action widget.
+/// Consistent section header with optional subtitle and responsive trailing controls.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
@@ -37,7 +37,10 @@ class SectionHeader extends StatelessWidget {
             ],
           ),
         ),
-        ?trailing,
+        if (trailing != null) ...[
+          const SizedBox(width: 8),
+          Flexible(flex: 0, child: trailing!),
+        ],
       ],
     );
   }
