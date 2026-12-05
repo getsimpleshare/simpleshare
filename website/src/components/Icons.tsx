@@ -53,12 +53,12 @@ export const AndroidIcon: React.FC<IconProps> = ({ size = 22 }) => (
   </svg>
 );
 
-export const WindowsIcon: React.FC<IconProps> = ({ size = 22 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="3" y="4" width="8" height="7" rx="1" />
-    <rect x="13" y="4" width="8" height="7" rx="1" />
-    <rect x="3" y="13" width="8" height="7" rx="1" />
-    <rect x="13" y="13" width="8" height="7" rx="1" />
+export const WindowsIcon: React.FC<IconProps> = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 21 21" fill="none" aria-hidden="true">
+    <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+    <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+    <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+    <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
   </svg>
 );
 

@@ -253,12 +253,14 @@ export const Home: React.FC = () => {
             <div>
               <h3>Share with Mac, iPhone, iPad &amp; browsers—no install needed</h3>
               <p>
-                Start <strong>SimpleShare Web</strong> inside SimpleShare on
-                Android or Windows to launch the embedded local server. On your{' '}
-                <strong>Mac, iPhone, iPad</strong>, or another PC, simply scan
-                the QR code or open the local <code>http://&lt;ip&gt;:&lt;port&gt;</code>{' '}
-                address in <strong>Safari</strong>, Chrome, or Edge and verify
-                with the 6-digit pairing code.
+                1. Connect your devices to the same Wi-Fi or hotspot.{' '}
+                2. Open <strong>SimpleShare Web</strong> (on Home or{' '}
+                <strong>Devices → Web Share</strong>) on Android or Windows—your
+                exact <code>http://&lt;ip&gt;:&lt;port&gt;</code> URL (also shown on the{' '}
+                <strong>Home</strong> card and <strong>Receive → Network Reachability</strong>),
+                QR code, and 6-digit code appear right on screen.{' '}
+                3. Open that link or scan the QR code in <strong>Safari</strong>,
+                Chrome, or Edge on your Mac, iPhone, or iPad to send or receive files.
               </p>
             </div>
             <span className="pill-badge">Built-in LAN Web App</span>

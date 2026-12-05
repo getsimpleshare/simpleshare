@@ -157,7 +157,12 @@ export const faqs: FaqItem[] = [
   {
     question: 'Can I use SimpleShare on Mac, iPhone, or iPad?',
     answer:
-      'Yes—without installing any Apple app. Connect your Mac, iPhone, or iPad to the same Wi-Fi or mobile hotspot as your Android or Windows SimpleShare device, start SimpleShare Web on the host, and open the QR code or local http://<lan-ip>:<port> URL in Safari or Chrome to send and receive files.',
+      'Yes—without installing any Apple app. Connect your Mac, iPhone, or iPad to the same Wi-Fi or mobile hotspot as your Android or Windows SimpleShare device, open SimpleShare Web (which displays your exact http://<ip>:<port> URL, QR code, and 6-digit pairing code—also shown on the Home card and Receive screen), and open that link in Safari or Chrome.',
+  },
+  {
+    question: 'Can I transfer files from Mac to Mac?',
+    answer:
+      'Because macOS uses SimpleShare Web in the browser (without a native Mac host app), browsers cannot host a local server on their own. To move files between two Macs with SimpleShare, connect both Macs to an Android or Windows SimpleShare host on the same Wi-Fi/hotspot: Mac 1 uploads to the host via SimpleShare Web, and the host sends to Mac 2 offline. For direct Mac-to-Mac transfers without a host, use AirDrop.',
   },
   {
     question: 'Is browser sharing supported?',
