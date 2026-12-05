@@ -40,6 +40,7 @@
       cancelTransferBtn: el('cancel-transfer-btn'),
       transferDoneBtn: el('transfer-done-btn'),
       folderPickerLabel: el('folder-picker-label'),
+      mediaPickerLabel: el('media-picker-label'),
       folderSupportNote: el('folder-support-note'),
       dirPickerStatus: el('dir-picker-status'),
       chooseDirBtn: el('choose-dir-btn'),
@@ -110,10 +111,20 @@
       });
     }
 
-    function configureBrowserCapabilities(supportsFolderInput, supportsDirPicker) {
+    function configureBrowserCapabilities(supportsFolderInput, supportsDirPicker, env) {
+      const isAppleMobile = Boolean(env && env.isAppleMobile);
+      const isTouchDevice = Boolean(env && env.isTouchDevice);
+
+      if (els.mediaPickerLabel) {
+        els.mediaPickerLabel.classList.toggle('hidden', !isTouchDevice);
+      }
+
       if (supportsFolderInput) {
         els.folderPickerLabel.classList.remove('hidden');
         els.folderSupportNote.textContent = 'Supports single files, multiple files, and nested folders.';
+      } else if (isAppleMobile) {
+        els.folderSupportNote.textContent =
+          'Use Select Files for Documents/iCloud Drive or Photos & Videos for your Photo Library. Keep Safari open during large uploads.';
       } else {
         els.folderSupportNote.textContent = 'Folder upload is unavailable in this browser; select multiple files instead.';
       }
@@ -122,6 +133,9 @@
         els.chooseDirBtn.classList.remove('hidden');
         els.dirPickerStatus.textContent =
           'Optional: choose a destination folder for direct folder saving, or use standard downloads.';
+      } else if (isAppleMobile) {
+        els.dirPickerStatus.textContent =
+          'Files save to your Safari Downloads folder (Files app). If Safari pauses extra files in a batch, tap Save on any remaining file row.';
       } else {
         els.dirPickerStatus.textContent =
           'Files will save individually through your browser’s standard downloads.';

@@ -15,6 +15,7 @@ import 'package:simpleshare/core/platform/platform_info.dart';
 import 'package:simpleshare/core/transfer/transfer_integrity.dart';
 import 'package:simpleshare/core/transfer/transfer_manager.dart';
 import 'package:simpleshare/core/transfer/transfer_progress.dart';
+import 'package:simpleshare/features/browser_sharing/data/browser_security_guard.dart';
 import 'package:simpleshare/features/browser_sharing/data/browser_session_manager.dart';
 import 'package:simpleshare/features/browser_sharing/data/browser_web_router.dart';
 import 'package:simpleshare/features/history/data/transfer_history_repository.dart';
@@ -412,6 +413,9 @@ void main() {
             ),
           );
           final dlResp = await dlReq.close();
+          final contentDisp = dlResp.headers.value('content-disposition');
+          expect(contentDisp, contains('filename="shared_doc.txt"'));
+          expect(contentDisp, contains("filename*=UTF-8''shared_doc.txt"));
           final dlBytes = await dlResp.expand((chunk) => chunk).toList();
           expect(dlResp.statusCode, equals(HttpStatus.ok));
           expect(
@@ -451,6 +455,103 @@ void main() {
 
           await wsSub.cancel();
           await socket.close();
+        } finally {
+          client.close();
+        }
+      },
+    );
+    test(
+      'identifies Apple Safari/Chrome user-agents and formats RFC 5987 Content-Disposition for spaces',
+      () async {
+        expect(
+          BrowserSecurityGuard.deriveClientLabel(
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15',
+          ),
+          equals('Safari on macOS'),
+        );
+        expect(
+          BrowserSecurityGuard.deriveClientLabel(
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          ),
+          equals('Chrome on macOS'),
+        );
+        expect(
+          BrowserSecurityGuard.deriveClientLabel(
+            'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',
+          ),
+          equals('Safari on iOS'),
+        );
+        expect(
+          BrowserSecurityGuard.deriveClientLabel(
+            'Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',
+          ),
+          equals('Safari on iOS'),
+        );
+
+        final session = await browserSessionManager.startSession(
+          ipAddress: '127.0.0.1',
+          port: port!,
+        );
+        final client = HttpClient();
+        try {
+          final connectReq = await client.postUrl(
+            Uri.parse('http://127.0.0.1:$port/api/v1/web/session/connect'),
+          );
+          connectReq.headers.contentType = ContentType.json;
+          connectReq.write(
+            jsonEncode({'bootstrapToken': session.bootstrapToken}),
+          );
+          final connectResp = await connectReq.close();
+          final connectJson =
+              jsonDecode(await utf8.decodeStream(connectResp))
+                  as Map<String, dynamic>;
+          final clientId = connectJson['clientId'] as String;
+          final clientToken = connectJson['clientToken'] as String;
+          final csrfToken = connectJson['csrfToken'] as String;
+
+          final spacedFile = File(
+            p.join(hostSourceDir.path, 'My Photo (1).txt'),
+          );
+          await spacedFile.writeAsString('Apple Safari filename check');
+          final dlTxId = await transferManager.startOutgoingBrowserTransfer(
+            browserClientId: clientId,
+            browserClientName: 'Safari on macOS',
+            sources: [
+              LocalFileSource(
+                fileId: 'dl-space',
+                file: spacedFile,
+                relativePath: 'My Photo (1).txt',
+                size: await spacedFile.length(),
+              ),
+            ],
+          );
+
+          final acceptReq = await client.postUrl(
+            Uri.parse(
+              'http://127.0.0.1:$port/api/v1/web/transfers/$dlTxId/accept',
+            ),
+          );
+          acceptReq.headers.set(
+            HttpHeaders.authorizationHeader,
+            'Bearer $clientToken',
+          );
+          acceptReq.headers.set('X-SimpleShare-CSRF', csrfToken);
+          await (await acceptReq.close()).drain<void>();
+
+          final dlReq = await client.getUrl(
+            Uri.parse(
+              'http://127.0.0.1:$port/api/v1/web/transfers/$dlTxId/files/dl-space?token=$clientToken',
+            ),
+          );
+          final dlResp = await dlReq.close();
+          final contentDisp = dlResp.headers.value('content-disposition');
+          await dlResp.drain<void>();
+          expect(dlResp.statusCode, equals(HttpStatus.ok));
+          expect(contentDisp, contains('filename="My Photo (1).txt"'));
+          expect(
+            contentDisp,
+            contains("filename*=UTF-8''My%20Photo%20(1).txt"),
+          );
         } finally {
           client.close();
         }

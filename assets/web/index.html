@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SimpleShare Web</title>
-  <meta name="theme-color" content="#087A46" />
+  <meta name="theme-color" content="#087A46" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B1310" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SimpleShare" />
   <link rel="icon" type="image/png" href="/web/assets/logo.png" />
   <link rel="apple-touch-icon" href="/web/assets/logo.png" />
   <link rel="stylesheet" href="/web/css/styles.css" />
@@ -120,6 +124,8 @@
               <div class="picker-buttons">
                 <label class="btn btn-primary" for="file-picker-input">Select Files</label>
                 <input type="file" id="file-picker-input" multiple class="sr-only" />
+                <label class="btn btn-outline hidden" id="media-picker-label" for="media-picker-input">Photos &amp; Videos</label>
+                <input type="file" id="media-picker-input" accept="image/*,video/*" multiple class="sr-only" />
                 <label class="btn btn-outline hidden" id="folder-picker-label" for="folder-picker-input">Select Folder</label>
                 <input type="file" id="folder-picker-input" webkitdirectory multiple class="sr-only" />
               </div>

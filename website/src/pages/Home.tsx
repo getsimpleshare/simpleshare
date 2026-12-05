@@ -103,14 +103,16 @@ export const Home: React.FC = () => {
               </a>
             </div>
             <p className="hero-release-note">
-              Release binaries are being prepared for public distribution. See{' '}
+              <strong>Simple Share Windows</strong> is now live on the Microsoft
+              Store. Android Google Play release is in review—and Mac, iPhone,
+              &amp; iPad work right now via{' '}
               <a
-                href="#downloads"
+                href="#how-it-works"
                 style={{ color: 'var(--primary-emerald)', fontWeight: 600 }}
               >
-                platform release status
-              </a>{' '}
-              below.
+                SimpleShare Web
+              </a>
+              .
             </p>
           </div>
 
@@ -249,14 +251,14 @@ export const Home: React.FC = () => {
 
           <div className="browser-callout">
             <div>
-              <h3>Share with devices that don’t have SimpleShare installed</h3>
+              <h3>Share with Mac, iPhone, iPad &amp; browsers—no install needed</h3>
               <p>
-                Start <strong>Browser Sharing</strong> inside SimpleShare on
-                Android or Windows to launch the embedded{' '}
-                <strong>SimpleShare Web</strong> server. Another device simply
-                scans the local QR code or opens the displayed local IP address
-                in Chrome or Edge and verifies with a single-use token or
-                6-digit pairing code.
+                Start <strong>SimpleShare Web</strong> inside SimpleShare on
+                Android or Windows to launch the embedded local server. On your{' '}
+                <strong>Mac, iPhone, iPad</strong>, or another PC, simply scan
+                the QR code or open the local <code>http://&lt;ip&gt;:&lt;port&gt;</code>{' '}
+                address in <strong>Safari</strong>, Chrome, or Edge and verify
+                with the 6-digit pairing code.
               </p>
             </div>
             <span className="pill-badge">Built-in LAN Web App</span>

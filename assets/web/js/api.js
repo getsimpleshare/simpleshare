@@ -96,6 +96,7 @@
       post: (path, body) => requestJson('POST', path, body),
       uploadBlobStream,
       fetchAuthorizedStream,
+      getCredentials: getSessionCredentials,
     };
   }
 

@@ -11,10 +11,14 @@
     const transferCtrl = global.SimpleShareTransfers.createTransferController(api, ui);
 
     const folderInput = document.getElementById('folder-picker-input');
-    const supportsFolderInput = 'webkitdirectory' in folderInput;
+    const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isTouchDevice = isAppleMobile || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const supportsFolderInput = !isAppleMobile && ('webkitdirectory' in folderInput);
     ui.configureBrowserCapabilities(
       supportsFolderInput,
-      transferCtrl.supportsDirectoryPicker()
+      transferCtrl.supportsDirectoryPicker(),
+      { isAppleMobile, isTouchDevice }
     );
     ui.setOnRemoveFile((id) => transferCtrl.removeSelected(id));
 
@@ -116,6 +120,16 @@
         e.target.value = '';
       }
     });
+
+    const mediaInput = document.getElementById('media-picker-input');
+    if (mediaInput) {
+      mediaInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          transferCtrl.addFileObjects(e.target.files);
+          e.target.value = '';
+        }
+      });
+    }
 
     folderInput.addEventListener('change', (e) => {
       if (e.target.files && e.target.files.length > 0) {

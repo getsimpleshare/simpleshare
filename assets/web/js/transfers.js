@@ -156,16 +156,36 @@
     }
 
     function addFileObjects(files, customPaths) {
-      const seen = new Set(selectedItems.map((i) => i.relativePath));
+      const seenPaths = new Set(selectedItems.map((i) => i.relativePath));
+      const seenFingerprints = new Set(
+        selectedItems.map((i) => i.relativePath + '|' + i.file.size + '|' + (i.file.lastModified || 0))
+      );
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         const rawRel = (customPaths && customPaths[i]) ||
           (file.webkitRelativePath && file.webkitRelativePath.length > 0
             ? file.webkitRelativePath
-            : file.name);
-        const rel = rawRel.replace(/^\/+/, '').replace(/\\/g, '/');
-        if (!rel || seen.has(rel)) continue;
-        seen.add(rel);
+            : (file.name || ('file_' + (i + 1))));
+        let rel = rawRel.replace(/^\/+/, '').replace(/\\/g, '/');
+        if (!rel) continue;
+        const fp = rel + '|' + file.size + '|' + (file.lastModified || 0);
+        if (seenFingerprints.has(fp)) continue;
+
+        // Disambiguate duplicate filenames (common in iOS Photo Library picks).
+        if (seenPaths.has(rel)) {
+          const dotIdx = rel.lastIndexOf('.');
+          const slashIdx = rel.lastIndexOf('/');
+          const hasExt = dotIdx > slashIdx + 1;
+          const base = hasExt ? rel.slice(0, dotIdx) : rel;
+          const ext = hasExt ? rel.slice(dotIdx) : '';
+          let suffix = 2;
+          while (seenPaths.has(base + ' (' + suffix + ')' + ext)) {
+            suffix++;
+          }
+          rel = base + ' (' + suffix + ')' + ext;
+        }
+        seenPaths.add(rel);
+        seenFingerprints.add(fp);
         selectedItems.push({
           fileId: generateUuid(),
           file,
@@ -494,8 +514,32 @@
         let totalRead = 0;
         let lastUiFlushMs = 0;
 
+        const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const streamThreshold = isAppleMobile ? 16 * 1024 * 1024 : 64 * 1024 * 1024;
+        const creds = api.getCredentials ? api.getCredentials() : null;
+        let streamedNativeCount = 0;
+
         for (const fState of activeTransfer.files) {
           if (abortController.signal.aborted) break;
+
+          // Stream large files natively via Content-Disposition attachment without buffering in JS RAM.
+          if (!saveDirHandle && fState.totalBytes > streamThreshold && creds && creds.clientToken) {
+            const streamUrl =
+              '/api/v1/web/transfers/' + offer.transferId +
+              '/files/' + fState.fileId +
+              '?token=' + encodeURIComponent(creds.clientToken);
+            fState.downloadUrl = streamUrl;
+            fState.status = 'transferring';
+            ui.updateTransferPanel(activeTransfer);
+            if (streamedNativeCount > 0) {
+              await new Promise((r) => setTimeout(r, 350));
+            }
+            triggerBrowserDownload(streamUrl, fState.name);
+            streamedNativeCount++;
+            continue;
+          }
+
           fState.status = 'transferring';
           ui.updateTransferPanel(activeTransfer);
 
@@ -573,8 +617,12 @@
 
           if (!fileWriter) {
             const blob = new Blob(chunks, { type: 'application/octet-stream' });
+            chunks.length = 0;
             const objUrl = URL.createObjectURL(blob);
             downloadLinks.set(fState.fileId, { url: objUrl, name: fState.name });
+            if (activeTransfer.completedFiles > 0) {
+              await new Promise((r) => setTimeout(r, 250));
+            }
             triggerBrowserDownload(objUrl, fState.name);
             fState.downloadUrl = objUrl;
           }
@@ -584,7 +632,7 @@
           ui.updateTransferPanel(activeTransfer);
         }
 
-        if (!abortController.signal.aborted) {
+        if (!abortController.signal.aborted && streamedNativeCount === 0) {
           activeTransfer.status = 'completed';
           activeTransfer.speedBytesPerSec = 0;
           ui.updateTransferPanel(activeTransfer);
@@ -669,6 +717,31 @@
         activeTransfer.status = 'cancelled';
         activeTransfer.errorMessage = serverTransfer.errorMessage || 'Cancelled by host.';
         ui.updateTransferPanel(activeTransfer);
+        return;
+      }
+
+      if (activeTransfer.direction === 'incoming' && Array.isArray(serverTransfer.files)) {
+        let updatedAny = false;
+        for (const sf of serverTransfer.files) {
+          const local = activeTransfer.files.find((f) => f.fileId === sf.fileId);
+          if (local && local.downloadUrl && !local.downloadUrl.startsWith('blob:')) {
+            local.bytesTransferred = sf.bytesTransferred || local.bytesTransferred;
+            local.status = sf.status || local.status;
+            updatedAny = true;
+          }
+        }
+        if (updatedAny) {
+          activeTransfer.bytesTransferred = serverTransfer.bytesTransferred || activeTransfer.bytesTransferred;
+          activeTransfer.completedFiles = serverTransfer.completedFiles != null
+            ? serverTransfer.completedFiles
+            : activeTransfer.completedFiles;
+          activeTransfer.speedBytesPerSec = serverTransfer.speedBytesPerSec || 0;
+          if (serverTransfer.status === 'completed' || serverTransfer.status === 'failed') {
+            activeTransfer.status = serverTransfer.status;
+            activeTransfer.errorMessage = serverTransfer.errorMessage || activeTransfer.errorMessage;
+          }
+          ui.updateTransferPanel(activeTransfer);
+        }
       }
     }
 

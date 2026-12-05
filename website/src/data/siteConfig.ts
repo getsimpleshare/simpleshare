@@ -41,7 +41,7 @@ export const siteConfig = {
   githubUrl: trimEnv(import.meta.env.VITE_GITHUB_URL),
   contactEmail:
     trimEnv(import.meta.env.VITE_CONTACT_EMAIL) || 'mauryaabhay518@gmail.com',
-  appVersion: '1.0.0+1',
+  appVersion: '1.0.2+3',
   androidPackageId: 'com.simpleshare.simpleshare',
   donation: {
     upiId: 'developers0@ptyes',
@@ -50,7 +50,9 @@ export const siteConfig = {
   releases: {
     androidPlayUrl: trimEnv(import.meta.env.VITE_ANDROID_PLAY_URL),
     androidApkUrl: trimEnv(import.meta.env.VITE_ANDROID_APK_URL),
-    windowsStoreUrl: trimEnv(import.meta.env.VITE_WINDOWS_STORE_URL),
+    windowsStoreUrl:
+      trimEnv(import.meta.env.VITE_WINDOWS_STORE_URL) ||
+      'https://apps.microsoft.com/detail/9PM1BXZWPVR7?hl=en-us&gl=IN&ocid=pdpshare',
     windowsMsixUrl: trimEnv(import.meta.env.VITE_WINDOWS_MSIX_URL),
   },
 } as const;
@@ -60,7 +62,7 @@ export const platformReleases: PlatformReleaseInfo[] = [
     id: 'android',
     name: 'Android',
     subtitle: 'Android phones & tablets',
-    version: '1.0.0+1',
+    version: '1.0.2+3',
     requirements: 'Android SDK target / SAF storage support • Camera permission optional (QR scan only)',
     description:
       'Discover Windows and Android peers over local Wi-Fi, hotspot, or USB tethering, share directly from Android’s system Share Sheet, and save to user-chosen folders via Storage Access Framework.',
@@ -97,21 +99,21 @@ export const platformReleases: PlatformReleaseInfo[] = [
   {
     id: 'browser',
     name: 'Browser (SimpleShare Web)',
-    subtitle: 'Chrome & Microsoft Edge on your local network',
+    subtitle: 'Mac, iPhone, iPad, Chrome & Edge on your local network',
     version: 'Built into host app (v1.0)',
-    requirements: 'Modern Chrome or Edge connected to the host device’s Wi-Fi, hotspot, or LAN',
+    requirements: 'Safari (macOS, iPhone, iPad), Chrome, or Microsoft Edge on the same Wi-Fi, hotspot, or LAN',
     description:
-      'Share or receive files from a browser without installing SimpleShare. Open the QR code or local http://<lan-ip>:<port> URL hosted directly by the Android or Windows SimpleShare app.',
+      'Use SimpleShare on Mac, iPhone, iPad, or any browser without installing an app. Start SimpleShare Web on Android or Windows, then open the QR code or local http://<lan-ip>:<port> link in Safari or Chrome.',
     primaryUrl: '',
     primaryLabel: 'Hosted Inside SimpleShare App',
     secondaryUrl: '',
     secondaryLabel: '',
     unavailableNote:
-      'Runs locally from SimpleShare → Browser Sharing on your Android or Windows device (not hosted on the public web).',
+      'Runs locally from SimpleShare → Browser Sharing on your Android or Windows device—no Mac/iOS App Store install needed.',
     releaseNotes: [
+      'Works on macOS Safari/Chrome and iPhone/iPad Safari with zero app installation',
       'Single-use QR bootstrap token + 6-digit manual access code fallback',
-      'Real-time WebSocket progress, SHA-256 verification, and offset-resume uploads',
-      'Tested in headless Chrome 158 & Microsoft Edge 158 against a local SimpleShare server',
+      'iOS Photo Library + Files picker, RFC 5987 filenames, and streaming downloads',
     ],
   },
 ];
@@ -153,9 +155,14 @@ export const faqs: FaqItem[] = [
       'On Windows, files save to your chosen destination folder (defaulting inside Downloads/SimpleShare). On Android, you select a folder via the system Storage Access Framework picker. File conflict rules default to safe renaming (rename, skip, or explicit replace).',
   },
   {
+    question: 'Can I use SimpleShare on Mac, iPhone, or iPad?',
+    answer:
+      'Yes—without installing any Apple app. Connect your Mac, iPhone, or iPad to the same Wi-Fi or mobile hotspot as your Android or Windows SimpleShare device, start SimpleShare Web on the host, and open the QR code or local http://<lan-ip>:<port> URL in Safari or Chrome to send and receive files.',
+  },
+  {
     question: 'Is browser sharing supported?',
     answer:
-      'Yes. Start Browser Sharing inside SimpleShare on Android or Windows to generate a local LAN URL and QR code. Another device can open that local address in Chrome or Edge to send or receive files without installing an app.',
+      'Yes. Start Browser Sharing inside SimpleShare on Android or Windows to generate a local LAN URL and QR code. Another device can open that local address in Safari (macOS/iOS/iPadOS), Chrome, or Edge to send or receive files without installing an app.',
   },
   {
     question: 'Why can’t my devices find each other?',

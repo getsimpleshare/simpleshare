@@ -1533,9 +1533,13 @@ class TransferManager {
         : HttpStatus.ok;
     response.headers.contentType = ContentType.binary;
     response.headers.set('Accept-Ranges', 'bytes');
+    final asciiFallback = source.name
+        .replaceAll(RegExp(r'[^\x20-\x7E]'), '_')
+        .replaceAll('"', '_')
+        .replaceAll('\\', '_');
     response.headers.set(
       'Content-Disposition',
-      'attachment; filename="${Uri.encodeComponent(source.name)}"',
+      'attachment; filename="$asciiFallback"; filename*=UTF-8\'\'${Uri.encodeComponent(source.name)}',
     );
     response.contentLength = remaining;
     if (offset > 0 && source.size > 0) {
