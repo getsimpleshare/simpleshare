@@ -48,7 +48,9 @@ export const siteConfig = {
     upiLink: 'upi://pay?pa=developers0@ptyes&pn=SimpleShare&cu=INR',
   },
   releases: {
-    androidPlayUrl: trimEnv(import.meta.env.VITE_ANDROID_PLAY_URL),
+    androidPlayUrl:
+      trimEnv(import.meta.env.VITE_ANDROID_PLAY_URL) ||
+      'https://play.google.com/store/apps/details?id=com.simpleshare.simpleshare&pcampaignid=web_share',
     androidApkUrl: trimEnv(import.meta.env.VITE_ANDROID_APK_URL),
     windowsStoreUrl:
       trimEnv(import.meta.env.VITE_WINDOWS_STORE_URL) ||

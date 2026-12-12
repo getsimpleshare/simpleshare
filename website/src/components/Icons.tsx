@@ -47,9 +47,15 @@ export const SparkIcon: React.FC<IconProps> = ({ size = 22 }) => (
 );
 
 export const AndroidIcon: React.FC<IconProps> = ({ size = 22 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="6" y="2" width="12" height="20" rx="2" />
-    <path d="M11 18h2" />
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M7.6 5.2L5.9 2.6a.6.6 0 0 1 1-.66l1.78 2.7A9.4 9.4 0 0 1 12 4c1.18 0 2.31.22 3.32.64l1.78-2.7a.6.6 0 1 1 1 .66l-1.7 2.6A8.7 8.7 0 0 1 20.8 12.5H3.2A8.7 8.7 0 0 1 7.6 5.2ZM8.5 9.8a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm7 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+      fill="#3DDC84"
+    />
+    <path
+      d="M4.2 13.8h15.6v4.6a2.4 2.4 0 0 1-2.4 2.4H6.6a2.4 2.4 0 0 1-2.4-2.4v-4.6Z"
+      fill="#3DDC84"
+    />
   </svg>
 );
 

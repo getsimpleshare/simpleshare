@@ -103,9 +103,9 @@ export const Home: React.FC = () => {
               </a>
             </div>
             <p className="hero-release-note">
-              <strong>Simple Share Windows</strong> is now live on the Microsoft
-              Store. Android Google Play release is in review—and Mac, iPhone,
-              &amp; iPad work right now via{' '}
+              Live now on <strong>Google Play</strong> and{' '}
+              <strong>Microsoft Store</strong>—plus Mac, iPhone, &amp; iPad
+              via{' '}
               <a
                 href="#how-it-works"
                 style={{ color: 'var(--primary-emerald)', fontWeight: 600 }}
