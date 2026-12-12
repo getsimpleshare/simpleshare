@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simpleshare/core/constants/app_constants.dart';
 import 'package:simpleshare/core/platform/platform_info.dart';
@@ -31,8 +33,9 @@ class DeviceIdentityRepository {
     }
 
     var deviceName = _preferences.getString(_deviceNameKey)?.trim() ?? '';
-    if (deviceName.isEmpty) {
-      deviceName = _buildDefaultDeviceName();
+    if (deviceName.isEmpty ||
+        (_platformInfo.isAndroid && deviceName == 'My Android Device')) {
+      deviceName = _buildDefaultDeviceName(seed: deviceId);
       await _preferences.setString(_deviceNameKey, deviceName);
     }
 
@@ -64,20 +67,92 @@ class DeviceIdentityRepository {
     return current.copyWith(deviceName: sanitized);
   }
 
-  String _buildDefaultDeviceName() {
-    var host = _platformInfo.localHostname.trim();
-    if (host.toLowerCase().endsWith('.local')) {
-      host = host.substring(0, host.length - 6).trim();
+  static const List<String> _adjectives = <String>[
+    'Fresh',
+    'Sweet',
+    'Crisp',
+    'Golden',
+    'Sunny',
+    'Cool',
+    'Bright',
+    'Misty',
+    'Royal',
+    'Green',
+    'Velvet',
+    'Breezy',
+    'Juicy',
+    'Tropical',
+    'Honey',
+    'Wild',
+    'Zesty',
+    'Lush',
+    'Silver',
+    'Coral',
+    'Amber',
+    'Swift',
+    'Gentle',
+    'Emerald',
+  ];
+
+  static const List<String> _fruits = <String>[
+    'Mango',
+    'Kiwi',
+    'Apple',
+    'Peach',
+    'Berry',
+    'Papaya',
+    'Guava',
+    'Lychee',
+    'Melon',
+    'Orange',
+    'Cherry',
+    'Plum',
+    'Pear',
+    'Fig',
+    'Banana',
+    'Pineapple',
+    'Strawberry',
+    'Blueberry',
+    'Watermelon',
+    'Coconut',
+    'Apricot',
+    'Pomegranate',
+    'Tangerine',
+    'Avocado',
+    'Dragonfruit',
+    'Grapefruit',
+    'Raspberry',
+    'Mulberry',
+    'Passionfruit',
+    'Nectarine',
+  ];
+
+  String _buildDefaultDeviceName({String seed = ''}) {
+    if (!_platformInfo.isAndroid) {
+      var host = _platformInfo.localHostname.trim();
+      if (host.toLowerCase().endsWith('.local')) {
+        host = host.substring(0, host.length - 6).trim();
+      }
+      if (host.isNotEmpty && host.toLowerCase() != 'localhost') {
+        return host.length > maxDeviceNameLength
+            ? host.substring(0, maxDeviceNameLength)
+            : host;
+      }
     }
-    if (host.isNotEmpty && host.toLowerCase() != 'localhost') {
-      return host.length > maxDeviceNameLength
-          ? host.substring(0, maxDeviceNameLength)
-          : host;
+
+    if (_platformInfo.isAndroid ||
+        _platformInfo.currentPlatform == DevicePlatform.unknown) {
+      final hash = seed.isNotEmpty
+          ? seed.codeUnits.fold<int>(0, (acc, c) => (acc * 31 + c) & 0x7fffffff)
+          : Random.secure().nextInt(1 << 30);
+      final adj = _adjectives[hash % _adjectives.length];
+      final fruit = _fruits[(hash ~/ _adjectives.length) % _fruits.length];
+      return '$adj $fruit';
     }
 
     return switch (_platformInfo.currentPlatform) {
       DevicePlatform.windows => 'My Windows PC',
-      DevicePlatform.android => 'My Android Device',
+      DevicePlatform.android => 'Fresh Mango',
       DevicePlatform.web => 'Browser Device',
       DevicePlatform.unknown => 'SimpleShare Device',
     };

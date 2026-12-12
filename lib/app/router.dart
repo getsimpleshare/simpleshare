@@ -209,21 +209,37 @@ class _AppShellState extends ConsumerState<AppShell> {
                                 top: BorderSide(color: palette.border),
                               ),
                             ),
-                            child: NavigationBar(
-                              height: compactBottomBar ? 56 : 64,
-                              selectedIndex: _current.index,
-                              onDestinationSelected: (index) =>
-                                  _selectDestination(
-                                    AppDestination.values[index],
+                            child: SafeArea(
+                              top: false,
+                              child: NavigationBarTheme(
+                                data: NavigationBarThemeData(
+                                  labelTextStyle: WidgetStatePropertyAll(
+                                    TextStyle(
+                                      fontSize: constraints.maxWidth < 360
+                                          ? 10.5
+                                          : 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                              destinations: [
-                                for (final dest in AppDestination.values)
-                                  NavigationDestination(
-                                    icon: Icon(dest.icon),
-                                    selectedIcon: Icon(dest.selectedIcon),
-                                    label: dest.localizedLabel(l10n),
-                                  ),
-                              ],
+                                ),
+                                child: NavigationBar(
+                                  height: compactBottomBar ? 56 : 64,
+                                  selectedIndex: _current.index,
+                                  onDestinationSelected: (index) =>
+                                      _selectDestination(
+                                        AppDestination.values[index],
+                                      ),
+                                  destinations: [
+                                    for (final dest in AppDestination.values)
+                                      NavigationDestination(
+                                        icon: Icon(dest.icon),
+                                        selectedIcon: Icon(dest.selectedIcon),
+                                        label: dest.localizedLabel(l10n),
+                                      ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                   );

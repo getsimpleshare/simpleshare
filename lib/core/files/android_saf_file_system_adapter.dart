@@ -18,6 +18,7 @@ class AndroidSafFileSystemAdapter implements FileSystemAdapter {
        _uuidGenerator = uuidGenerator ?? UuidGenerator();
 
   static const String channelName = 'com.simpleshare/file_platform';
+  static const String defaultTreeUri = 'default://simpleshare';
   static const String _destTreeUriKey =
       'simpleshare.android_destination_tree_uri';
   static const String _destNameKey = 'simpleshare.android_destination_name';
@@ -27,6 +28,12 @@ class AndroidSafFileSystemAdapter implements FileSystemAdapter {
   final UuidGenerator _uuidGenerator;
 
   String? get _savedTreeUri => _preferences.getString(_destTreeUriKey);
+
+  String get _effectiveTreeUri {
+    final saved = _savedTreeUri;
+    if (saved != null && saved.isNotEmpty) return saved;
+    return defaultTreeUri;
+  }
 
   @override
   Future<PickSelectionResult> pickFiles() => _pickDocuments(mediaOnly: false);
@@ -162,48 +169,44 @@ class AndroidSafFileSystemAdapter implements FileSystemAdapter {
 
   @override
   Future<String> getDestinationDisplayName() async {
-    final treeUri = _savedTreeUri;
-    if (treeUri == null || treeUri.isEmpty) {
-      return 'Not selected (choose folder)';
-    }
+    final treeUri = _effectiveTreeUri;
     final liveName = await _channel.invokeMethod<String>(
       'getTreeDisplayName',
       <String, dynamic>{'treeUri': treeUri},
     );
+    if (treeUri == defaultTreeUri) {
+      return liveName ?? 'Downloads/SimpleShare';
+    }
     return liveName ??
         (_preferences.getString(_destNameKey) ?? 'Selected Folder');
   }
 
   @override
   Future<bool> hasValidDestination() async {
-    final treeUri = _savedTreeUri;
-    if (treeUri == null || treeUri.isEmpty) return false;
+    final treeUri = _effectiveTreeUri;
     final ok = await _channel.invokeMethod<bool>(
       'canAccessTreeUri',
       <String, dynamic>{'treeUri': treeUri},
     );
+    if (treeUri == defaultTreeUri) {
+      return ok ?? true;
+    }
     return ok ?? false;
   }
 
   @override
   Future<void> ensureDirectory(String relativePath) async {
-    final treeUri = _savedTreeUri;
-    if (treeUri == null || treeUri.isEmpty) {
-      throw StateError('No Android destination folder selected.');
-    }
     await _channel.invokeMethod<bool>('createDirectory', <String, dynamic>{
-      'treeUri': treeUri,
+      'treeUri': _effectiveTreeUri,
       'relativePath': TransferPathValidator.validateAndNormalize(relativePath),
     });
   }
 
   @override
   Future<bool> hasConflict(String relativePath) async {
-    final treeUri = _savedTreeUri;
-    if (treeUri == null || treeUri.isEmpty) return false;
     final exists = await _channel
         .invokeMethod<bool>('checkConflict', <String, dynamic>{
-          'treeUri': treeUri,
+          'treeUri': _effectiveTreeUri,
           'relativePath': TransferPathValidator.validateAndNormalize(
             relativePath,
           ),
@@ -216,12 +219,8 @@ class AndroidSafFileSystemAdapter implements FileSystemAdapter {
     required String relativePath,
     String mimeType = 'application/octet-stream',
   }) async {
-    final treeUri = _savedTreeUri;
-    if (treeUri == null || treeUri.isEmpty) {
-      throw StateError('Select a destination folder before receiving files.');
-    }
     return AndroidSafFileDestination(
-      treeUri: treeUri,
+      treeUri: _effectiveTreeUri,
       relativePath: TransferPathValidator.validateAndNormalize(relativePath),
       mimeType: mimeType,
       channel: _channel,
@@ -230,11 +229,9 @@ class AndroidSafFileSystemAdapter implements FileSystemAdapter {
 
   @override
   Future<bool> openDestinationLocation() async {
-    final treeUri = _savedTreeUri;
-    if (treeUri == null || treeUri.isEmpty) return false;
     final opened = await _channel.invokeMethod<bool>(
       'openFolder',
-      <String, dynamic>{'treeUri': treeUri},
+      <String, dynamic>{'treeUri': _effectiveTreeUri},
     );
     return opened ?? false;
   }

@@ -147,6 +147,15 @@ class _SimpleShareAppState extends ConsumerState<SimpleShareApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        final currentScale = mq.textScaler.scale(1.0);
+        final clampedScale = currentScale.clamp(0.85, 1.15);
+        return MediaQuery(
+          data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const AppShell(),
     );
   }

@@ -42,7 +42,7 @@ export const siteConfig = {
     trimEnv(import.meta.env.VITE_GITHUB_URL) || 'https://github.com/getsimpleshare',
   contactEmail:
     trimEnv(import.meta.env.VITE_CONTACT_EMAIL) || 'mauryaabhay518@gmail.com',
-  appVersion: '1.0.2+3',
+  appVersion: '1.0.3+4',
   androidPackageId: 'com.simpleshare.simpleshare',
   donation: {
     upiId: 'developers0@ptyes',
@@ -65,19 +65,19 @@ export const platformReleases: PlatformReleaseInfo[] = [
     id: 'android',
     name: 'Android',
     subtitle: 'Android phones & tablets',
-    version: '1.0.2+3',
+    version: '1.0.3+4',
     requirements: 'Android SDK target / SAF storage support • Camera permission optional (QR scan only)',
     description:
-      'Discover Windows and Android peers over local Wi-Fi, hotspot, or USB tethering, share directly from Android’s system Share Sheet, and save to user-chosen folders via Storage Access Framework.',
+      'Discover Windows and Android peers over local Wi-Fi, hotspot, or USB tethering, share directly from Android’s system Share Sheet, and auto-save to Downloads/SimpleShare or any chosen folder.',
     primaryUrl: siteConfig.releases.androidPlayUrl,
     primaryLabel: 'Google Play',
     secondaryUrl: siteConfig.releases.androidApkUrl,
     secondaryLabel: 'Signed APK / AAB',
     unavailableNote: 'Coming soon — awaiting production keystore signing and Google Play release.',
     releaseNotes: [
-      'Storage Access Framework destination picking with zero legacy full-storage permissions',
-      'Foreground sync notification with WakeLock & MulticastLock support during active transfers',
-      'Android Share Sheet integration (single & multiple files) + English & Hindi UI',
+      'Automatic Downloads/SimpleShare folder with optional custom SAF folder picking',
+      'Friendly auto-generated fruit display names + responsive fit for every phone screen',
+      'Foreground sync notification with WakeLock & MulticastLock + English & Hindi UI',
     ],
   },
   {
@@ -155,7 +155,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Where are received files saved?',
     answer:
-      'On Windows, files save to your chosen destination folder (defaulting inside Downloads/SimpleShare). On Android, you select a folder via the system Storage Access Framework picker. File conflict rules default to safe renaming (rename, skip, or explicit replace).',
+      'On Windows, files save to your chosen destination folder (defaulting inside Downloads/SimpleShare). On Android, files automatically save to Downloads/SimpleShare by default—or you can pick any custom folder via the system Storage Access Framework picker. File conflict rules default to safe renaming (rename, skip, or explicit replace).',
   },
   {
     question: 'Can I use SimpleShare on Mac, iPhone, or iPad?',
