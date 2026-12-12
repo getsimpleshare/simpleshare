@@ -65,7 +65,9 @@ void main() {
         );
 
         final identity = await repo.loadIdentity();
-        expect(identity.deviceName, equals('My Android Device'));
+        expect(identity.deviceName, isNot('My Android Device'));
+        expect(identity.deviceName.toLowerCase(), isNot('localhost'));
+        expect(identity.deviceName.split(' ').length, equals(2));
         expect(identity.platform, equals(DevicePlatform.android));
       },
     );

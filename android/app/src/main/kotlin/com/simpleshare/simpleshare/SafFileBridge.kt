@@ -1,21 +1,27 @@
 package com.simpleshare.simpleshare
 
 import android.app.Activity
+import android.app.DownloadManager
 import android.content.ContentResolver
+import android.content.ContentValues
 import android.content.Intent
 import android.database.Cursor
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Size
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
@@ -36,6 +42,12 @@ class SafFileBridge(private val activity: Activity) {
         private const val REQ_PICK_DEST_FOLDER = 9104
         private const val MAX_CHUNK_BYTES = 1048576 // 1 MiB bounded buffer ceiling
         private const val PART_SUFFIX = ".simpleshare.part"
+        private const val DEFAULT_TREE_URI = "default://simpleshare"
+    }
+
+    private val defaultLocalDir: File by lazy {
+        val base = activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: activity.filesDir
+        File(base, "SimpleShare").apply { mkdirs() }
     }
 
     private val contentResolver: ContentResolver = activity.contentResolver
@@ -56,6 +68,10 @@ class SafFileBridge(private val activity: Activity) {
         val parentDirUri: Uri,
         val baseName: String,
         var finalizedHex: String? = null,
+        val isDefaultMediaStore: Boolean = false,
+        val mediaRelativePath: String = "",
+        val localPartFile: File? = null,
+        val localTargetFile: File? = null,
     )
 
     fun handleMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -113,7 +129,13 @@ class SafFileBridge(private val activity: Activity) {
                 val treeUri = call.argument<String>("treeUri") ?: ""
                 val relativePath = call.argument<String>("relativePath") ?: ""
                 runAsync(result) {
-                    ensureDirectoryPath(Uri.parse(treeUri), relativePath)
+                    if (treeUri == DEFAULT_TREE_URI) {
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                            File(defaultLocalDir, relativePath).mkdirs()
+                        }
+                    } else {
+                        ensureDirectoryPath(Uri.parse(treeUri), relativePath)
+                    }
                     true
                 }
             }
@@ -440,6 +462,7 @@ class SafFileBridge(private val activity: Activity) {
 
     private fun canAccessTreeUri(uriStr: String?): Boolean {
         if (uriStr.isNullOrBlank()) return false
+        if (uriStr == DEFAULT_TREE_URI) return true
         return try {
             val uri = Uri.parse(uriStr)
             val rootDocId = DocumentsContract.getTreeDocumentId(uri)
@@ -453,6 +476,13 @@ class SafFileBridge(private val activity: Activity) {
 
     private fun getTreeDisplayName(uriStr: String?): String? {
         if (uriStr.isNullOrBlank()) return null
+        if (uriStr == DEFAULT_TREE_URI) {
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                "Downloads/SimpleShare"
+            } else {
+                "SimpleShare"
+            }
+        }
         return try {
             val uri = Uri.parse(uriStr)
             val rootDocId = DocumentsContract.getTreeDocumentId(uri)
@@ -550,6 +580,11 @@ class SafFileBridge(private val activity: Activity) {
     }
 
     private fun getPartialLength(treeUriStr: String, relativePath: String): Long {
+        if (treeUriStr == DEFAULT_TREE_URI) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return 0L
+            val partFile = File(defaultLocalDir, "$relativePath$PART_SUFFIX")
+            return if (partFile.exists()) partFile.length() else 0L
+        }
         val treeUri = Uri.parse(treeUriStr)
         val parts = relativePath.split('/').filter { it.isNotBlank() }
         if (parts.isEmpty()) return 0L
@@ -565,6 +600,12 @@ class SafFileBridge(private val activity: Activity) {
     }
 
     private fun checkConflict(treeUriStr: String, relativePath: String): Boolean {
+        if (treeUriStr == DEFAULT_TREE_URI) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                return findDefaultMediaStoreUri(relativePath) != null
+            }
+            return File(defaultLocalDir, relativePath).exists()
+        }
         val treeUri = Uri.parse(treeUriStr)
         val parts = relativePath.split('/').filter { it.isNotBlank() }
         if (parts.isEmpty()) return false
@@ -576,11 +617,99 @@ class SafFileBridge(private val activity: Activity) {
         return findChildDocument(treeUri, currentDocId, parts.last()) != null
     }
 
+    private fun findDefaultMediaStoreUri(relativePath: String): Uri? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        val parts = relativePath.split('/').filter { it.isNotBlank() }
+        if (parts.isEmpty()) return null
+        val fileName = parts.last()
+        val parentRel = if (parts.size > 1) parts.subList(0, parts.size - 1).joinToString("/") else ""
+        val relDir = if (parentRel.isNotEmpty()) {
+            "${Environment.DIRECTORY_DOWNLOADS}/SimpleShare/$parentRel/"
+        } else {
+            "${Environment.DIRECTORY_DOWNLOADS}/SimpleShare/"
+        }
+        val selection = "${MediaStore.Downloads.DISPLAY_NAME} = ? AND ${MediaStore.Downloads.RELATIVE_PATH} = ?"
+        val args = arrayOf(fileName, relDir)
+        var cursor: Cursor? = null
+        return try {
+            cursor = contentResolver.query(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.Downloads._ID),
+                selection,
+                args,
+                null,
+            )
+            if (cursor != null && cursor.moveToFirst()) {
+                val id = cursor.getLong(0)
+                Uri.withAppendedPath(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id.toString())
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        } finally {
+            cursor?.close()
+        }
+    }
+
     private fun openWriteStream(
         treeUriStr: String,
         relativePath: String,
         appendOffset: Long,
     ): Int {
+        if (treeUriStr == DEFAULT_TREE_URI) {
+            val parts = relativePath.split('/').filter { it.isNotBlank() }
+            val fileName = parts.last()
+            val parentRel = if (parts.size > 1) parts.subList(0, parts.size - 1).joinToString("/") else ""
+            val digest = MessageDigest.getInstance("SHA-256")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val relDir = if (parentRel.isNotEmpty()) {
+                    "${Environment.DIRECTORY_DOWNLOADS}/SimpleShare/$parentRel/"
+                } else {
+                    "${Environment.DIRECTORY_DOWNLOADS}/SimpleShare/"
+                }
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                    put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
+                    put(MediaStore.Downloads.RELATIVE_PATH, relDir)
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+                val itemUri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("Unable to create Downloads/SimpleShare file for $fileName")
+                val rawStream = contentResolver.openOutputStream(itemUri, "w")
+                    ?: throw IllegalStateException("Unable to open Downloads/SimpleShare output stream.")
+                val outStream = BufferedOutputStream(rawStream, 262144)
+                val streamId = nextStreamId.getAndIncrement()
+                writeStreams[streamId] = ActiveWriteStream(
+                    outputStream = outStream,
+                    digest = digest,
+                    partUri = itemUri,
+                    parentDirUri = MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    baseName = fileName,
+                    isDefaultMediaStore = true,
+                    mediaRelativePath = relativePath,
+                )
+                return streamId
+            } else {
+                val targetFile = File(defaultLocalDir, relativePath)
+                targetFile.parentFile?.mkdirs()
+                val partFile = File(defaultLocalDir, "$relativePath$PART_SUFFIX")
+                partFile.parentFile?.mkdirs()
+                if (partFile.exists()) partFile.delete()
+                val outStream = BufferedOutputStream(FileOutputStream(partFile), 262144)
+                val streamId = nextStreamId.getAndIncrement()
+                writeStreams[streamId] = ActiveWriteStream(
+                    outputStream = outStream,
+                    digest = digest,
+                    partUri = Uri.fromFile(partFile),
+                    parentDirUri = Uri.fromFile(defaultLocalDir),
+                    baseName = fileName,
+                    localPartFile = partFile,
+                    localTargetFile = targetFile,
+                )
+                return streamId
+            }
+        }
         val treeUri = Uri.parse(treeUriStr)
         val parts = relativePath.split('/').filter { it.isNotBlank() }
         val fileName = parts.last()
@@ -672,6 +801,52 @@ class SafFileBridge(private val activity: Activity) {
         active.outputStream.flush()
         active.outputStream.close()
 
+        if (active.isDefaultMediaStore && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val existing = findDefaultMediaStoreUri(active.mediaRelativePath)
+            if (existing != null && existing != active.partUri) {
+                if (conflictPolicy == "skip") {
+                    try { contentResolver.delete(active.partUri, null, null) } catch (_: Exception) {}
+                    return existing.toString()
+                } else if (conflictPolicy == "replace") {
+                    try { contentResolver.delete(existing, null, null) } catch (_: Exception) {}
+                }
+            }
+            val doneValues = ContentValues().apply {
+                put(MediaStore.Downloads.IS_PENDING, 0)
+                put(MediaStore.Downloads.MIME_TYPE, mimeType)
+            }
+            contentResolver.update(active.partUri, doneValues, null, null)
+            return active.partUri.toString()
+        }
+
+        val localPart = active.localPartFile
+        val localTarget = active.localTargetFile
+        if (localPart != null && localTarget != null) {
+            var target: File = localTarget
+            if (target.exists()) {
+                when (conflictPolicy) {
+                    "skip" -> {
+                        localPart.delete()
+                        return Uri.fromFile(target).toString()
+                    }
+                    "replace" -> target.delete()
+                    else -> {
+                        val name = target.name
+                        val dot = name.lastIndexOf('.')
+                        val base = if (dot > 0) name.substring(0, dot) else name
+                        val ext = if (dot > 0) name.substring(dot) else ""
+                        var idx = 1
+                        while (target.exists()) {
+                            target = File(target.parentFile, "$base ($idx)$ext")
+                            idx++
+                        }
+                    }
+                }
+            }
+            localPart.renameTo(target)
+            return Uri.fromFile(target).toString()
+        }
+
         val parentDocId = DocumentsContract.getDocumentId(active.parentDirUri)
         val treeUri = DocumentsContract.buildTreeDocumentUri(
             active.partUri.authority,
@@ -713,6 +888,14 @@ class SafFileBridge(private val activity: Activity) {
         try {
             active.outputStream.close()
         } catch (_: Exception) {
+        }
+        if (active.localPartFile != null) {
+            try { active.localPartFile.delete() } catch (_: Exception) {}
+            return
+        }
+        if (active.isDefaultMediaStore) {
+            try { contentResolver.delete(active.partUri, null, null) } catch (_: Exception) {}
+            return
         }
         try {
             DocumentsContract.deleteDocument(contentResolver, active.partUri)
@@ -829,6 +1012,17 @@ class SafFileBridge(private val activity: Activity) {
 
     private fun openFolderInSystem(treeUriStr: String?): Boolean {
         if (treeUriStr.isNullOrBlank()) return false
+        if (treeUriStr == DEFAULT_TREE_URI) {
+            return try {
+                val intent = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                activity.startActivity(intent)
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
         return try {
             val treeUri = Uri.parse(treeUriStr)
             val intent = Intent(Intent.ACTION_VIEW).apply {
