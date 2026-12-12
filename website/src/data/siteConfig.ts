@@ -37,8 +37,9 @@ export const siteConfig = {
   effectiveDate: '15 December 2026',
   lastUpdatedDate: '15 December 2026',
   jurisdiction: 'India (Courts at Kanpur Nagar, Uttar Pradesh)',
-  siteUrl: trimEnv(import.meta.env.VITE_SITE_URL),
-  githubUrl: trimEnv(import.meta.env.VITE_GITHUB_URL),
+  siteUrl: trimEnv(import.meta.env.VITE_SITE_URL) || 'https://simplessapp.vercel.app',
+  githubUrl:
+    trimEnv(import.meta.env.VITE_GITHUB_URL) || 'https://github.com/getsimpleshare',
   contactEmail:
     trimEnv(import.meta.env.VITE_CONTACT_EMAIL) || 'mauryaabhay518@gmail.com',
   appVersion: '1.0.2+3',
